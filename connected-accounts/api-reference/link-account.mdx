@@ -1,0 +1,94 @@
+---
+title: "Link an account"
+api: "POST /connected-accounts/onboarding/link-existing-account"
+description: "Starts the onboarding of a user who already has a Mizaniya Pay account or a connected account, and returns the hosted onboarding link."
+---
+
+Send the `mizaniyaId` of the existing account: it starts with `55` for a connected account and with `00` for a Mizaniya Pay user. The code is emailed to the owner of the existing account, so the user must own it to confirm.
+
+## Headers
+
+<ParamField header="x-api-key" type="string" required>
+  Your API key, `pk_test_…` or `pk_live_…`.
+</ParamField>
+
+## Body
+
+<ParamField body="mizaniyaId" type="string" required>
+  10 digits.
+  - Starting with `55`: an existing connected account, the `mizaniyaId` you got when it was onboarded and in every webhook, for example one that was rejected and must resubmit its KYB. Any status except `suspended`; the account itself isn't changed.
+  - Starting with `00`: a Mizaniya Pay user, their Mizaniya ID as shown in the Mizaniya Pay app. The account must have finished its sign-up and have an email.
+
+  With a test key: `0000000000` to `0000000003` for users, `0000000004` to `0000000007` for connected accounts.
+</ParamField>
+
+<ParamField body="returnUrl" type="string" required>
+  Where your user is sent when the onboarding is completed. Absolute http(s) URL.
+</ParamField>
+
+<ParamField body="failureUrl" type="string" required>
+  Where your user is sent when the onboarding fails or the link expired. Absolute http(s) URL.
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  Any JSON object. Stored on your connection and returned in every webhook.
+</ParamField>
+
+<RequestExample>
+```bash By Mizaniya ID
+curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/onboarding/link-existing-account" \
+  -H "x-api-key: $MIZANIYA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "mizaniyaId": "0000001234",
+    "returnUrl": "https://shop.example.dz/connect/done",
+    "failureUrl": "https://shop.example.dz/connect/failed",
+    "metadata": { "userId": "usr_123" }
+  }'
+```
+
+```bash By connected account
+curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/onboarding/link-existing-account" \
+  -H "x-api-key: $MIZANIYA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "mizaniyaId": "5500000007",
+    "returnUrl": "https://shop.example.dz/connect/done",
+    "failureUrl": "https://shop.example.dz/connect/failed"
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 201 Created
+{
+  "statusCode": 201,
+  "message": "Onboarding session created successfully",
+  "data": {
+    "mizaniyaId": "5500000007",
+    "onboardingUrl": "https://connect.mizaniyapay.com/onboarding?token=a3f1…",
+    "expiresAt": "2026-11-26T10:00:00.000Z"
+  }
+}
+```
+</ResponseExample>
+
+## Response fields
+
+<ResponseField name="data.mizaniyaId" type="string">Connected account `mizaniyaId`. Store it: every webhook refers to it. An account already `approved` skips the KYB: once the user confirms the code, your connection becomes `active`.</ResponseField>
+<ResponseField name="data.onboardingUrl" type="string">Hosted onboarding link. Redirect your user to it.</ResponseField>
+<ResponseField name="data.expiresAt" type="string">When the link stops working (24 hours, ISO-8601 UTC).</ResponseField>
+
+## Errors
+
+| HTTP | errorCode | Cause |
+|---|---|---|
+| 400 | | Malformed field, see `message`. A `mizaniyaId` must be 10 digits starting with `55` or `00`. |
+| 400 | `CONNECTED_ACCOUNT400_INVALID_TEST_MIZANIYA_ID` | Test key used with a value that isn't a test value, see `details.field` and `details.allowed`. |
+| 404 | `CONNECTED_ACCOUNT404_PARTICULAR_NOT_FOUND` | No Mizaniya Pay user has this `mizaniyaId`. |
+| 404 | `CONNECTED_ACCOUNT404_LINK_NOT_FOUND` | No connected account has this `mizaniyaId`. |
+| 409 | `CONNECTED_ACCOUNT409_PARTICULAR_NOT_ELIGIBLE` | The user hasn't finished signing up, has no email, or is blocked. |
+| 409 | `CONNECTED_ACCOUNT409_NOT_ELIGIBLE` | The connected account is suspended or has no email. |
+| 409 | `CONNECTED_ACCOUNT409_ALREADY_CONNECTED` | This account is already connected to you. |
+
+Plus the [authentication errors](/connected-accounts/authentication#authentication-errors).

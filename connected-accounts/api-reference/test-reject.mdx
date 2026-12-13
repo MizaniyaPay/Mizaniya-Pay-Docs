@@ -1,0 +1,58 @@
+---
+title: "Reject a test account"
+api: "POST /connected-accounts/test/{id}/reject"
+description: "Simulates Mizaniya Pay rejecting a test account, with a reason."
+---
+
+Test key only. Simulates the Mizaniya Pay review on a **test** account connected to you (`pending_approval` → `rejected`), then sends you the same `account.updated` webhook as in live mode, with `livemode: false`.
+
+## Headers
+
+<ParamField header="x-api-key" type="string" required>
+  Your **test** API key, `pk_test_…`.
+</ParamField>
+
+## Path
+
+<ParamField path="id" type="string" required>
+  The test connected account `mizaniyaId` (10 digits).
+</ParamField>
+
+## Body
+
+<ParamField body="reason" type="string" required>
+  Why, up to 500 characters. Stored in the history and sent as `rejectionReason` in the webhook.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/test/5500000007/reject" \
+  -H "x-api-key: $MIZANIYA_TEST_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "reason": "The commercial register is unreadable" }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200 OK
+{
+  "statusCode": 200,
+  "message": "Test connected account rejected successfully",
+  "data": {
+    "id": "5500000007",
+    "status": "rejected",
+    "connectionStatus": "active",
+    "rejectionReason": "The commercial register is unreadable"
+  }
+}
+```
+</ResponseExample>
+
+## Errors
+
+| HTTP | errorCode | Cause |
+|---|---|---|
+| 400 | | The id is not 10 digits, or `reason` is missing. |
+| 403 | `CONNECTED_ACCOUNT403_TEST_ONLY` | Called with a live key. |
+| 404 | `CONNECTED_ACCOUNT404_NOT_FOUND` | No test account with this id is connected to you. |
+| 409 | `CONNECTED_ACCOUNT409_INVALID_TRANSITION` | The account isn't `pending_approval` (e.g. `approved`), see `details.allowedFrom`. |

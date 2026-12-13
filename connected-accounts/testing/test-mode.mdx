@@ -1,0 +1,31 @@
+---
+title: "Test mode"
+description: "Integrate safely with a pk_test key. No email is sent and no one reviews the account."
+---
+
+With a `pk_test_…` key, everything behaves like live (responses, onboarding steps, statuses, webhooks), but:
+
+- only [test values](/connected-accounts/testing/test-values) are accepted, one per outcome;
+- no email is sent, and the code is always `000000`;
+- no Mizaniya Pay user account is created at KYB submit;
+- nobody reviews the account: you trigger the review yourself with the [test helpers](/connected-accounts/api-reference/test-approve);
+- webhooks carry `"livemode": false`.
+
+<Steps>
+  <Step title="Start a test onboarding">
+    Call `/onboard` with `success@mizaniyapay.test`, or `/link-existing-account` with `mizaniyaId: "0000000000"`.
+  </Step>
+  <Step title="Open the onboardingUrl">
+    Enter the code `000000`, then submit the KYB with the NIN `000000000000000000`, a category, and any files for it (two for `rc`, one for `auto`).
+  </Step>
+  <Step title="Trigger the review">
+    Call [`/test/{id}/approve`](/connected-accounts/api-reference/test-approve) or [`/test/{id}/reject`](/connected-accounts/api-reference/test-reject), then try suspend and reactivate.
+  </Step>
+  <Step title="Check your webhook">
+    Confirm your endpoint verifies the signature and handles each `deliveryId` once.
+  </Step>
+</Steps>
+
+<Tip>
+Before going live, test every outcome: duplicate details, already connected, wrong and expired codes, details that became unavailable, duplicate NIN or RIB, approval, rejection and resubmission, suspension and reactivation.
+</Tip>

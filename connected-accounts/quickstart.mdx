@@ -1,0 +1,98 @@
+---
+title: "Quickstart"
+description: "Onboard your first test connected account in five steps."
+---
+
+## Before you start
+
+<Steps>
+  <Step title="Base URL">
+    `https://merchant-api.mizaniyapay.dz`. Every path starts with `/connected-accounts`.
+  </Step>
+  <Step title="Create an API key">
+    In your merchant dashboard. Use `pk_test_…` for test and `pk_live_…` for live. A new key must be approved first.
+  </Step>
+  <Step title="Create a webhook">
+    In the dashboard, add a webhook URL subscribed to `account.updated` (or all events) and copy its signing secret. The signing secret is **not** your API key.
+  </Step>
+</Steps>
+
+## 1. Start an onboarding
+
+<CodeGroup>
+```bash cURL
+curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/onboarding/onboard" \
+  -H "x-api-key: $MIZANIYA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Amine Benali",
+    "email": "success@mizaniyapay.test",
+    "phoneNumber": "+213550123456",
+    "returnUrl": "https://shop.example.dz/connect/done",
+    "failureUrl": "https://shop.example.dz/connect/failed",
+    "metadata": { "userId": "usr_123" }
+  }'
+```
+
+```javascript Node.js
+const res = await fetch(
+  'https://merchant-api.mizaniyapay.dz/connected-accounts/onboarding/onboard',
+  {
+    method: 'POST',
+    headers: {
+      'x-api-key': process.env.MIZANIYA_API_KEY,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      name: 'Amine Benali',
+      email: 'success@mizaniyapay.test',
+      phoneNumber: '+213550123456',
+      returnUrl: 'https://shop.example.dz/connect/done',
+      failureUrl: 'https://shop.example.dz/connect/failed',
+      metadata: { userId: 'usr_123' },
+    }),
+  },
+);
+const { data } = await res.json();
+```
+</CodeGroup>
+
+<Tip>
+`success@mizaniyapay.test` is a [test value](/connected-accounts/testing/test-values). With a live key, send your user's real details. If your user already has a Mizaniya Pay account, use [Link an account](/connected-accounts/api-reference/link-account) instead.
+</Tip>
+
+## 2. Store the id and redirect your user
+
+```json
+{
+  "statusCode": 201,
+  "message": "Onboarding session created successfully",
+  "data": {
+    "mizaniyaId": "5500000007",
+    "onboardingUrl": "https://connect.mizaniyapay.com/onboarding?token=a3f1…",
+    "expiresAt": "2026-11-26T10:00:00.000Z"
+  }
+}
+```
+
+<Note>
+Store the `mizaniyaId` with your user: every webhook refers to it. The `onboardingUrl` is valid until `expiresAt` (24 hours). Redirect your user straight away.
+</Note>
+
+## 3. Your user finishes the onboarding
+
+On our hosted page they enter the 6-digit code we emailed them, then their KYB: NIF, NIN, RIB and, depending on their business category, both sides of the commercial register (`rc`) or their auto-entrepreneur card (`auto`). In test mode the code is `000000` and the NIN is `000000000000000000` (see [test values](/connected-accounts/testing/test-values)).
+
+When they're done, we send them to your `returnUrl`. If the link expired or their details are already taken, we send them to your `failureUrl`.
+
+## 4. Receive the webhook
+
+After the KYB submit, the account becomes `pending_approval` and you receive `account.updated`. [Verify the signature](/connected-accounts/webhooks/verify-signature) and process each `deliveryId` once.
+
+## 5. Follow the review
+
+Mizaniya Pay approves or rejects the account, and you get `account.updated` again. In test mode, trigger the review yourself with the [test helpers](/connected-accounts/api-reference/test-approve).
+
+<Tip>
+Don't treat the redirect to `returnUrl` as proof of anything: rely on the webhook. An account is ready only when `status` is `approved` and `connectionStatus` is `active`.
+</Tip>

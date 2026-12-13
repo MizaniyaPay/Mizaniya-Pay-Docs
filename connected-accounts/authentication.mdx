@@ -1,0 +1,37 @@
+---
+title: "Authentication"
+description: "Authenticate every request with your API key in the x-api-key header."
+---
+
+Send your API key in the `x-api-key` header on **every** request, exactly once. It's the same key you use for the Payment Gateway.
+
+```http
+x-api-key: pk_live_3f9a…
+Content-Type: application/json
+```
+
+## Keys
+
+| Key | Use |
+|---|---|
+| `pk_test_…` | Test mode. Only test values are accepted, no email is sent and nothing is reviewed. |
+| `pk_live_…` | Real users and real reviews. |
+
+Create keys in your merchant dashboard. A new key must be approved before it works.
+
+<Warning>
+Keep your API key on your server. Never put it in a web page or a mobile app.
+</Warning>
+
+## Authentication errors
+
+| HTTP | errorCode | Meaning |
+|---|---|---|
+| 401 | `PAYMENT_GATEWAY_API_KEY401_INVALID` | Missing, malformed or unknown API key. |
+| 403 | `PAYMENT_GATEWAY_API_KEY403_NOT_ACTIVE` | Key pending, inactive or suspended. |
+| 403 | `PAYMENT_GATEWAY_API_KEY403_REVOKED` | Key permanently rejected. |
+| 403 | `PAYMENT_GATEWAY_API_KEY403_MERCHANT_INACTIVE` | Merchant account not active. |
+
+## Webhook secret
+
+The webhook signing secret is separate from your API key. Each webhook you create in the dashboard has its own secret. See [Verify the signature](/connected-accounts/webhooks/verify-signature).

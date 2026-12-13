@@ -1,0 +1,29 @@
+---
+title: "API errors"
+description: "Every error code the dynamic QR API can return. Branch on errorCode, never on message."
+---
+
+Branch on `errorCode`, never on `message`. The message text may change.
+
+| HTTP | errorCode | Meaning |
+|---|---|---|
+| 400 | `VALIDATION400` | A field is missing or malformed. See the message. |
+| 400 | `DYNAMIC_QR400_CREATION_FAILED` | The QR code could not be created. Retry later. |
+| 400 | `DYNAMIC_QR400_VTPE_INACTIVE` | The VTPE of this `qr-key` is not active. |
+| 401 | `DYNAMIC_QR401_UNAUTHORIZED` | Credentials, signature, merchant, VTPE or `qr-key` problem. The reason is not disclosed. |
+| 403 | `PARTNER_API403_MERCHANT_INACTIVE` | Your merchant account is not active. |
+| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | The VTPE does not accept transfers. |
+| 422 | `PAYMENT422_TRANSFERS_INVALID` | A transfer is malformed, repeated, or the transfers exceed `amount`. |
+| 422 | `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not an approved connected account with an active connection to your merchant. |
+| 429 | none | Rate limit exceeded: 30 requests per minute. |
+
+A `422` means no QR code was created.
+
+```json
+{
+  "statusCode": 422,
+  "message": "The transfers are invalid",
+  "errorCode": "PAYMENT422_TRANSFERS_INVALID",
+  "timestamp": "2026-09-24T10:22:00.000Z"
+}
+```

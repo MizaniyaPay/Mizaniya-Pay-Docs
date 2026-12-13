@@ -1,0 +1,52 @@
+---
+title: "Statuses"
+description: "The account status, your connection status, and what to do in each."
+---
+
+Every webhook and response carries two statuses:
+
+- `status`: the **account**, set by the onboarding and by Mizaniya Pay's review. It's the same for every merchant.
+- `connectionStatus`: **your** connection to that account. It's yours only.
+
+<Warning>
+An account is ready for you only when `status` is `approved` **and** `connectionStatus` is `active`.
+</Warning>
+
+## Account status
+
+```mermaid
+stateDiagram-v2
+    [*] --> pending_kyb
+    pending_kyb --> pending_approval: KYB submitted
+    pending_approval --> approved: Mizaniya Pay approves
+    pending_approval --> rejected: Mizaniya Pay rejects
+    rejected --> pending_approval: KYB resubmitted
+    approved --> suspended: Mizaniya Pay suspends
+    suspended --> approved: Mizaniya Pay reactivates
+```
+
+| Status | What it means | What you do |
+|---|---|---|
+| `pending_kyb` | Onboarding started, KYB not submitted yet. | Wait, or send the user back to a fresh onboarding link. |
+| `pending_approval` | KYB submitted, under review. | Wait for the review. |
+| `approved` | Reviewed and accepted. | The account can be used. |
+| `rejected` | Reviewed and refused, see `rejectionReason`. | Start a new onboarding with `/link-existing-account` and the account's `mizaniyaId` so the user can resubmit. |
+| `suspended` | Blocked by Mizaniya Pay. | Don't use the account until it's reactivated. |
+
+## Connection status
+
+| Status | What it means |
+|---|---|
+| `pending` | Onboarding not finished for your merchant. |
+| `active` | Your user confirmed the connection. |
+| `inactive` | You disabled it from your dashboard. You can enable it again. |
+
+## Onboarding step
+
+The hosted page shows one of three steps, depending on the code and the account status:
+
+| Step | When |
+|---|---|
+| `verify_otp` | The emailed code hasn't been validated yet. |
+| `submit_kyb` | Code validated; account `pending_kyb` or `rejected`. |
+| `completed` | Nothing left to do; the user is sent to your `returnUrl`. |

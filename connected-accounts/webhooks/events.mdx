@@ -1,0 +1,27 @@
+---
+title: "Webhook events"
+description: "When account.updated is sent, and who receives it."
+---
+
+There is one event, `account.updated`. It's sent only when the **account status** or **your connection status** changes. `previous` tells you which one.
+
+| What happened | `status` | `connectionStatus` | Sent to |
+|---|---|---|---|
+| User submitted the KYB | `pending_kyb` → `pending_approval` | `pending` → `active` | You (the merchant of that onboarding) |
+| User resubmitted after a rejection | `rejected` → `pending_approval` | unchanged | You |
+| User confirmed the code of an account already past KYB | unchanged | `pending` → `active` | You |
+| Mizaniya Pay approved | `pending_approval` → `approved` | unchanged | Every merchant connected to the account |
+| Mizaniya Pay rejected | `pending_approval` → `rejected` | unchanged | Every merchant connected to the account |
+| Mizaniya Pay suspended | `approved` → `suspended` | unchanged | Every merchant connected to the account |
+| Mizaniya Pay reactivated | `suspended` → `approved` | unchanged | Every merchant connected to the account |
+| You disabled or enabled the connection in your dashboard | unchanged | `active` ↔ `inactive` | You |
+
+<Info>
+Starting an onboarding, validating a code on a `pending_kyb` account and uploading documents send **no** webhook: nothing you must act on has changed yet.
+</Info>
+
+<Warning>
+Only `status: approved` with `connectionStatus: active` means the account is ready for you.
+</Warning>
+
+The event name is in the `event` body field and in the `X-Mizaniya-Event` header. See the [body format](/connected-accounts/webhooks/overview#body).

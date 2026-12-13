@@ -1,0 +1,56 @@
+---
+title: "Request & response format"
+description: "Conventions for bodies, ids, dates and error handling."
+---
+
+## Conventions
+
+| Rule | Detail |
+|---|---|
+| Body | JSON. |
+| Account `mizaniyaId` | The 10-digit `mizaniyaId` (e.g. `5500000007`) returned when you start an onboarding and sent in every webhook. Store it. |
+| Phone numbers | Algerian mobile in international format: `+213` then 9 digits starting with 5, 6 or 7. |
+| URLs | `returnUrl` and `failureUrl` must be absolute http(s) URLs. |
+| `metadata` | Any JSON object you want back. It's stored on your connection and returned in every webhook. |
+| Dates | ISO-8601 UTC, e.g. `2026-11-26T10:00:00.000Z`. |
+| Tracing | Every error has a `requestId`. Include it when you contact support. |
+
+## Success envelope
+
+```json
+{
+  "statusCode": 201,
+  "message": "Onboarding session created successfully",
+  "data": { }
+}
+```
+
+## Error body
+
+```json
+{
+  "statusCode": 409,
+  "message": "A Mizaniya Pay account already uses these details",
+  "errorCode": "CONNECTED_ACCOUNT409_DUPLICATE_FIELDS",
+  "timestamp": "2026-11-26T10:00:00.000Z",
+  "path": "/connected-accounts/onboarding/onboard",
+  "requestId": "0b7f2c1a-7d3e-4f5a-9c2b-1e8d6a4f0b93",
+  "details": { "duplicatedFields": ["email"] }
+}
+```
+
+An invalid body is rejected before any of this, with a list of messages:
+
+```json
+{
+  "statusCode": 400,
+  "message": ["phoneNumber must match +213 followed by 9 digits"],
+  "error": "Bad Request"
+}
+```
+
+<Warning>
+Branch on `errorCode`, never on `message`.
+</Warning>
+
+See the full list of [error codes](/connected-accounts/errors/api-errors).

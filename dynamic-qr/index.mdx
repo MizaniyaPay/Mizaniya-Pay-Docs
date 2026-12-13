@@ -1,0 +1,23 @@
+---
+title: "Dynamic QR codes"
+description: "Create a fixed-amount, time-limited payment QR code for one of your VTPEs, for example one per delivery."
+---
+
+A dynamic QR code is a payment QR code for one exact amount that expires. Your system creates one per order or delivery and shows the PNG to the customer, who scans it to pay.
+
+Each call creates a new QR code, and it is valid until `expires_in` milliseconds after creation (10 minutes by default). The QR code accepts only the amount you sent.
+
+## What you need
+
+| Item | Where you get it |
+|---|---|
+| API key and HMAC secret | Your partner API configuration |
+| `qr-key` for each VTPE | One per VTPE that is enabled for dynamic QR codes |
+
+The `qr-key` must belong to the same merchant as the API key.
+
+## Next steps
+
+1. Read [Authentication](/dynamic-qr/authentication) to sign your requests.
+2. Read [Create a dynamic QR code](/dynamic-qr/api-reference/create-dynamic-qr) for the body, the response and the examples.
+3. Read [Errors](/dynamic-qr/errors/api-errors) to handle failures.

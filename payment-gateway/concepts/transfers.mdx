@@ -1,0 +1,83 @@
+---
+title: "Transfers"
+description: "Send part of a payment to connected accounts when it settles. You keep the rest."
+---
+
+A **transfer** sends part of a payment to a connected account when the payment settles. The connected account receives its share in its own Mizaniya Pay wallet. You are credited the rest of `amount`.
+
+The gateway fee is added on top of `amount`, so it does not reduce what the connected accounts receive.
+
+## Requirements
+
+| Requirement | Detail |
+|---|---|
+| Key | Transfers are accepted only on keys that charge into the Mizaniya Pay SATIM account. |
+| Destination | A connected account Mizaniya id (`55` + 8 digits) that is **approved** and has an **active connection** to you. |
+| Environment | A test key uses test connected accounts; a live key uses live ones. |
+
+## Transfer lines
+
+`transfers` is an array of 1 to 20 lines. Each line has:
+
+| Field | Type | Rules |
+|---|---|---|
+| `destination` | string | `55` + 8 digits. One line per destination: a repeated destination is refused. |
+| `type` | string | `fixed` or `percentage`. |
+| `value` | number | `fixed`: whole centimes, at least `1`. `percentage`: `0.01` to `100`, at most two decimals. |
+
+The amount of each line is computed in centimes from `amount` (before the fee):
+
+- `fixed`: `amount` of the line is `value`.
+- `percentage`: `amount` of the line is `amount × value / 100`, rounded down to the centime. The result must be at least one centime.
+
+The total of all lines must not be more than `amount`. What is left stays with you.
+
+## Example
+
+You charge 15,000 DZD (`amount: 1500000`) and send 500 DZD to one connected account and 12.5% to another.
+
+```bash cURL
+curl -X POST "https://pg-api.mizaniyapay.dz/api/v1/payments" \
+  -H "x-api-key: $MIZANIYA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 1500000,
+    "currency": "DZD",
+    "reference": "COMMANDE-2024-8757",
+    "transfers": [
+      { "destination": "5500000042", "type": "fixed", "value": 50000 },
+      { "destination": "5500000043", "type": "percentage", "value": 12.5 }
+    ]
+  }'
+```
+
+The first line credits 50,000 centimes. The second credits 187,500 centimes (12.5% of 1,500,000). You keep 1,262,500 centimes (12,625 DZD). The payer is charged `amount` plus your gateway fee.
+
+Once the payment settles, `GET /api/v1/payments/{id}` returns each line:
+
+```json
+"transfers": [
+  { "destination": "5500000042", "type": "fixed", "value": 50000, "amount": 50000, "status": "settled" },
+  { "destination": "5500000043", "type": "percentage", "value": 12.5, "amount": 187500, "status": "settled" }
+]
+```
+
+## Status of a transfer
+
+| Status | Meaning |
+|---|---|
+| `pending` | The payment has not settled yet. |
+| `settled` | The payment settled and the connected accounts were credited. |
+| `failed` | The settlement failed. Nothing was credited. |
+
+Transfers follow the payment. A transfer is never credited before the payment settles.
+
+## Errors
+
+| HTTP | errorCode | When |
+|---|---|---|
+| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | Your key does not accept transfers. |
+| 422 | `PAYMENT422_TRANSFERS_INVALID` | A line is malformed, a destination is repeated, or the total is more than `amount`. |
+| 422 | `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not an approved connected account with an active connection to you. |
+
+The payment is not created when a transfer is refused.

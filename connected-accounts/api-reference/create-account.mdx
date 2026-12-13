@@ -1,0 +1,88 @@
+---
+title: "Create an account"
+api: "POST /connected-accounts/onboarding/onboard"
+description: "Starts the onboarding of a user who has no Mizaniya Pay account, and returns the hosted onboarding link."
+---
+
+## Headers
+
+<ParamField header="x-api-key" type="string" required>
+  Your API key, `pk_test_…` or `pk_live_…`.
+</ParamField>
+
+## Body
+
+<ParamField body="name" type="string" required>
+  Full name of your user.
+</ParamField>
+
+<ParamField body="email" type="string" required>
+  Their email. The verification code is sent there. With a test key, one of the [test emails](/connected-accounts/testing/test-values#create-an-account-email).
+</ParamField>
+
+<ParamField body="phoneNumber" type="string" required>
+  Algerian mobile number: `+213` then 9 digits starting with 5, 6 or 7, e.g. `+213550123456`.
+</ParamField>
+
+<ParamField body="returnUrl" type="string" required>
+  Where your user is sent when the onboarding is completed. Absolute http(s) URL.
+</ParamField>
+
+<ParamField body="failureUrl" type="string" required>
+  Where your user is sent when the onboarding fails or the link expired. Absolute http(s) URL.
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  Any JSON object. Stored on your connection and returned in every webhook.
+</ParamField>
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/onboarding/onboard" \
+  -H "x-api-key: $MIZANIYA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Amine Benali",
+    "email": "amine@example.com",
+    "phoneNumber": "+213550123456",
+    "returnUrl": "https://shop.example.dz/connect/done",
+    "failureUrl": "https://shop.example.dz/connect/failed",
+    "metadata": { "userId": "usr_123" }
+  }'
+```
+</RequestExample>
+
+<ResponseExample>
+```json 201 Created
+{
+  "statusCode": 201,
+  "message": "Onboarding session created successfully",
+  "data": {
+    "mizaniyaId": "5500000007",
+    "onboardingUrl": "https://connect.mizaniyapay.com/onboarding?token=a3f1…",
+    "expiresAt": "2026-11-26T10:00:00.000Z"
+  }
+}
+```
+</ResponseExample>
+
+## Response fields
+
+<ResponseField name="data.mizaniyaId" type="string">Connected account `mizaniyaId` (starts with `55`). Store it: every webhook refers to it.</ResponseField>
+<ResponseField name="data.onboardingUrl" type="string">Hosted onboarding link. Redirect your user to it.</ResponseField>
+<ResponseField name="data.expiresAt" type="string">When the link stops working (24 hours, ISO-8601 UTC).</ResponseField>
+
+<Note>
+Calling again with the same email and phone, before the user finishes, resumes the same account with a fresh link. If the email or phone already belongs to a Mizaniya Pay account, you get `409 CONNECTED_ACCOUNT409_DUPLICATE_FIELDS`: use [Link an account](/connected-accounts/api-reference/link-account) instead. See [Contact details](/connected-accounts/concepts/contact-details).
+</Note>
+
+## Errors
+
+| HTTP | errorCode | Cause |
+|---|---|---|
+| 400 | | Missing or malformed field, see `message`. |
+| 400 | `CONNECTED_ACCOUNT400_INVALID_TEST_EMAIL` | Test key used with an email that isn't a test value. |
+| 409 | `CONNECTED_ACCOUNT409_DUPLICATE_FIELDS` | A Mizaniya Pay account already uses this email or phone, see `details.duplicatedFields`. |
+| 409 | `CONNECTED_ACCOUNT409_ALREADY_CONNECTED` | Your user already finished this onboarding with you. |
+
+Plus the [authentication errors](/connected-accounts/authentication#authentication-errors).

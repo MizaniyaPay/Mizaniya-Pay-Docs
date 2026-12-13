@@ -1,0 +1,87 @@
+---
+title: "Webhooks"
+description: "Get notified when a connected account or your connection to it changes. No polling needed."
+---
+
+When something you must act on happens to a connected account, we `POST` an `account.updated` event to every webhook of yours subscribed to it. Create webhooks in your merchant dashboard: a name, a URL, the events (or all of them), and a signing secret generated for you.
+
+## What we send
+
+```http
+POST https://shop.example.dz/hooks/mizaniya
+Content-Type: application/json
+X-Signature: 5ef81bd2…b11a
+X-Timestamp: 1764151200000
+X-Mizaniya-Channel: connected-accounts
+X-Mizaniya-Event: account.updated
+X-Mizaniya-Delivery-Id: a8f3e5d2-41c7-4b0e-9a6d-7e2c1b9f0d34
+X-Mizaniya-Attempt: 1
+X-Mizaniya-Reference: 5500000007
+```
+
+`X-Mizaniya-Reference` is the connected account `mizaniyaId`.
+
+## What you answer
+
+```http
+HTTP/1.1 200 OK
+```
+
+Answer any `2xx` within **10 seconds**. Redirects are not followed.
+
+Your webhook URL must resolve to a public address. We don't deliver to private, loopback or link-local addresses (such as `localhost`, `10.x.x.x` or `192.168.x.x`): the delivery fails at once without retries. We read at most 64 KB of your response; answer with a short body.
+
+## Retries
+
+| Your response | Retried? |
+|---|---|
+| Timeout, network error, `408`, `429`, `5xx` | Yes: about 2, 4, 8, 16 and 32 minutes later (6 attempts in total). |
+| Any other status (`3xx` redirects, other `4xx`) | No. |
+
+## Body
+
+```json
+{
+  "channel": "connected-accounts",
+  "event": "account.updated",
+  "deliveryId": "a8f3e5d2-41c7-4b0e-9a6d-7e2c1b9f0d34",
+  "occurredAt": "2026-11-26T10:00:00.000Z",
+  "livemode": true,
+  "account": {
+    "mizaniyaId": "5500000007",
+    "status": "pending_approval",
+    "connectionStatus": "active",
+    "submittedAt": "2026-11-26T09:58:12.000Z",
+    "rejectionReason": null,
+    "metadata": { "userId": "usr_123" }
+  },
+  "previous": {
+    "status": "pending_kyb",
+    "connectionStatus": "pending"
+  }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `livemode` | `false` for accounts created with a test key. |
+| `account.rejectionReason` | Set only when `status` is `rejected`. |
+| `account.metadata` | The `metadata` you sent when you started the onboarding. |
+| `previous` | Only the fields that changed, with their old value. |
+
+## Best practices
+
+<AccordionGroup>
+  <Accordion title="Process each notification once">
+    The same notification may arrive twice. Store the `deliveryId` and skip any you have already processed.
+  </Accordion>
+  <Accordion title="Trust the body, not arrival order">
+    Events may arrive out of order. Always trust `account.status` and `account.connectionStatus` in the body.
+  </Accordion>
+  <Accordion title="Verify every request">
+    Check the [signature](/connected-accounts/webhooks/verify-signature) and reject stale timestamps before doing anything else.
+  </Accordion>
+  <Accordion title="Ignore what you don't know">
+    New optional fields and events may appear. Ignore them safely.
+  </Accordion>
+</AccordionGroup>

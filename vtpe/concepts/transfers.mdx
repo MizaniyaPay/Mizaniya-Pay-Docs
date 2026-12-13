@@ -1,0 +1,72 @@
+---
+title: "Transfers to connected accounts"
+description: "Send part of a customer's payment to a connected account of your merchant when it succeeds."
+---
+
+A **transfer** credits part of a successful payment to a connected account. The connected account is a person or business onboarded by your merchant on Mizaniya Pay. You set the transfers on the product you return to VTPE. VTPE credits them when the payment succeeds, and your merchant keeps the rest of `total_amount`.
+
+<Note>
+Amounts in this API are in **DZD**, not centimes. This is different from the Payment Gateway API, where amounts are in centimes.
+</Note>
+
+## Requirements
+
+| Requirement | Detail |
+|---|---|
+| VTPE | Accepted only on a VTPE that charges into the Mizaniya Pay SATIM account. |
+| Destination | A connected account Mizaniya id (`55` + 8 digits) that is **approved** and has an **active connection** to your merchant. |
+| Environment | Live transfers go to live connected accounts. |
+
+## Where you set them
+
+| Place | Field |
+|---|---|
+| Product information answer (`GET {API_URL}/{reference}`) | `transfers` at the top level. |
+| Dynamic QR code creation | `transfers` in the request body. See the Dynamic QR API. |
+
+Omit `transfers` when there are none. An empty array is refused.
+
+## Rules
+
+- 1 to 20 transfers, one per destination.
+- `fixed`: a DZD amount with at most two decimals, at least 0.01.
+- `percentage`: from 0.01 to 100, at most two decimals, a share of `total_amount`, rounded down to the centime. It must give at least one centime.
+- The transfers must add up to at most `total_amount`.
+
+## Lifecycle
+
+| Status | Meaning |
+|---|---|
+| `pending` | The payment has not succeeded yet. |
+| `settled` | The payment succeeded and the connected account was credited. |
+| `failed` | The settlement failed. Nothing was credited. |
+
+Each line shows its status in [payment.success](/vtpe/api-reference/webhooks/payment-success) and in the [Payment Status API](/vtpe/api-reference/payments/payment-status).
+
+## Example
+
+Product answer for a 5,000 DZD order, with 500 DZD to one connected account and 12.5% to another:
+
+```json theme={null}
+{
+  "reference": "ORD-2024-001",
+  "total_amount": 5000.00,
+  "currency": "DZD",
+  "transfers": [
+    { "destination": "5500000042", "type": "fixed", "value": 500 },
+    { "destination": "5500000043", "type": "percentage", "value": 12.5 }
+  ]
+}
+```
+
+The first connected account receives 500 DZD. The second receives 625 DZD (12.5% of 5,000). Your merchant keeps 3,875 DZD.
+
+## Errors
+
+| errorCode | Cause |
+|---|---|
+| `PAYMENT422_TRANSFERS_NOT_ALLOWED` | The VTPE does not accept transfers. |
+| `PAYMENT422_TRANSFERS_INVALID` | A line is malformed, a destination is repeated, or the transfers add up to more than `total_amount`. |
+| `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not an approved connected account with an active connection to your merchant. |
+
+When VTPE refuses the transfers, it does not start the payment for that product.

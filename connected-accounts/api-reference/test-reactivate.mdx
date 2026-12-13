@@ -1,0 +1,51 @@
+---
+title: "Reactivate a test account"
+api: "POST /connected-accounts/test/{id}/reactivate"
+description: "Simulates Mizaniya Pay lifting the suspension of a test account."
+---
+
+Test key only. Simulates the Mizaniya Pay review on a **test** account connected to you (`suspended` → `approved`), then sends you the same `account.updated` webhook as in live mode, with `livemode: false`.
+
+## Headers
+
+<ParamField header="x-api-key" type="string" required>
+  Your **test** API key, `pk_test_…`.
+</ParamField>
+
+## Path
+
+<ParamField path="id" type="string" required>
+  The test connected account `mizaniyaId` (10 digits).
+</ParamField>
+
+
+<RequestExample>
+```bash cURL
+curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/test/5500000007/reactivate" \
+  -H "x-api-key: $MIZANIYA_TEST_API_KEY"
+```
+</RequestExample>
+
+<ResponseExample>
+```json 200 OK
+{
+  "statusCode": 200,
+  "message": "Test connected account reactivated successfully",
+  "data": {
+    "id": "5500000007",
+    "status": "approved",
+    "connectionStatus": "active",
+    "rejectionReason": null
+  }
+}
+```
+</ResponseExample>
+
+## Errors
+
+| HTTP | errorCode | Cause |
+|---|---|---|
+| 400 | | The id is not 10 digits. |
+| 403 | `CONNECTED_ACCOUNT403_TEST_ONLY` | Called with a live key. |
+| 404 | `CONNECTED_ACCOUNT404_NOT_FOUND` | No test account with this id is connected to you. |
+| 409 | `CONNECTED_ACCOUNT409_INVALID_TRANSITION` | The account isn't `suspended` (e.g. `approved`), see `details.allowedFrom`. |

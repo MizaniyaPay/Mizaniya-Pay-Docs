@@ -1,0 +1,29 @@
+---
+title: "Contact details"
+description: "Which email and phone number an account uses, before and after the user has a Mizaniya Pay account."
+---
+
+## Before the Mizaniya Pay account exists
+
+With [`/onboard`](/connected-accounts/api-reference/create-account), the name, email and phone you send are only **placeholders**. They're used to:
+
+- email the verification code;
+- check that no Mizaniya Pay account already uses them;
+- create the user's Mizaniya Pay account when they submit their KYB.
+
+Calling `/onboard` again with the same email and phone resumes the same pending account. A different phone or email starts a new one.
+
+## After the Mizaniya Pay account exists
+
+Once the user has a Mizaniya Pay account (after their KYB submit, or from the start with `/link-existing-account`), **their own account details are the only truth**. They can change their email or phone in the Mizaniya Pay app, and we always use the current ones:
+
+- new verification codes go to their current email;
+- your placeholders are never used again.
+
+## Already a Mizaniya Pay user?
+
+If the email **or** the phone you send to `/onboard` already belongs to a Mizaniya Pay account, you get `409 CONNECTED_ACCOUNT409_DUPLICATE_FIELDS` with the fields in `details.duplicatedFields`. Ask the user for their Mizaniya ID and use [`/link-existing-account`](/connected-accounts/api-reference/link-account) with it as `mizaniyaId` instead.
+
+<Note>
+This is also why an old email can never receive a code once the user changed it: it no longer matches anything, and their account is reached only through `/link-existing-account`.
+</Note>

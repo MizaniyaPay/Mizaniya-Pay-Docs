@@ -1,0 +1,33 @@
+---
+title: "Receiving transfers"
+description: "How a connected account receives its share of a payment from a merchant's transfers."
+---
+
+A merchant can send part of a payment to a connected account. This is a **transfer**: when the payment settles, the connected account is credited in its Mizaniya Pay wallet. The merchant sets the transfers on its payment; the connected account only needs to be eligible.
+
+## The destination
+
+A transfer points to the connected account's **Mizaniya id**, the `mizaniyaId` returned when you create or link the account (`55` followed by 8 digits). Store it with your record of the person.
+
+## When an account can receive
+
+| Requirement | Detail |
+|---|---|
+| Status | `approved`. Accounts that are `pending_kyb`, `pending_approval`, `rejected` or `suspended` cannot receive. |
+| Connection | An **active** connection to the merchant that sends the transfer. |
+| Environment | A test account receives test transfers; a live account receives live transfers. |
+
+If any of these is not met when the merchant creates the payment, the merchant gets `PAYMENT422_TRANSFER_DESTINATION_INVALID` and no payment is created.
+
+## What the connected account gets
+
+- The share of the payment that the merchant assigned to it.
+- The credit appears only once the payment has **settled**. A failed settlement credits nothing.
+
+## Test it
+
+Approve a test connected account with the [test approve](/connected-accounts/api-reference/test-approve) helper, then have the merchant send a small payment with one transfer to its `mizaniyaId`. The transfer is `pending` until the payment settles, then `settled`.
+
+<Note>
+Transfers are sent by the merchant, through its payment integration. The connected account does not need to call an endpoint to receive them.
+</Note>

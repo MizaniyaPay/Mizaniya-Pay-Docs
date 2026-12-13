@@ -1,0 +1,53 @@
+---
+title: "Authentication"
+description: "The four headers every request carries, and how to sign the body with HMAC-SHA256."
+---
+
+Every request must carry these four headers.
+
+| Header | Value | Required |
+|---|---|---|
+| `Authorization` | `Bearer {API_KEY}`, your partner API key | Yes |
+| `X-Signature` | 64 hex characters: the HMAC-SHA256 of the request, see below | Yes |
+| `X-Timestamp` | Unix time in seconds when you signed the request, for example `1790160000` | Yes |
+| `qr-key` | An active dynamic QR key of one of your VTPEs. The QR code is created for that VTPE. | Yes |
+| `Content-Type` | `application/json` | Yes |
+
+## Signing a request
+
+The signature is the same scheme Mizaniya Pay uses to sign the webhooks it sends you, so you can reuse your verification code.
+
+```
+X-Signature = hex( HMAC-SHA256( key = HMAC_SECRET, message = rawBody + X-Timestamp ) )
+```
+
+1. Serialize the JSON body to a string once. This exact string is `rawBody`.
+2. Take the current Unix time in seconds as a string, for example `"1790160000"`.
+3. Concatenate them with nothing in between: `rawBody + timestamp`.
+4. Compute HMAC-SHA256 with your HMAC secret and hex-encode it in lowercase.
+5. Send the same `rawBody` bytes as the request body. Do not let your HTTP client re-serialize the object, or the signature will not match.
+
+<CodeGroup>
+
+```javascript Node.js
+const crypto = require('crypto');
+
+function sign(rawBody, timestamp, hmacSecret) {
+  return crypto
+    .createHmac('sha256', hmacSecret)
+    .update(rawBody + timestamp)
+    .digest('hex');
+}
+```
+
+```bash Shell (openssl)
+BODY='{"reference":"ORDER-2026-0001","amount":1500,"expires_in":900000}'
+TS=$(date +%s)
+SIG=$(printf '%s%s' "$BODY" "$TS" | openssl dgst -sha256 -hmac "$HMAC_SECRET" -hex | sed 's/^.* //')
+```
+
+</CodeGroup>
+
+<Note>
+A failed signature, an unknown API key or an unknown `qr-key` all return `401 DYNAMIC_QR401_UNAUTHORIZED`. The reason is not disclosed. Contact Mizaniya Pay support if it persists.
+</Note>

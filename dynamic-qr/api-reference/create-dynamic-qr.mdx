@@ -1,0 +1,155 @@
+---
+title: "Create a dynamic QR code"
+api: "POST /api/v1/qr/dynamic"
+description: "Creates a fixed-amount QR code and returns it as a PNG image."
+---
+
+## Headers
+
+Send the four headers from [Authentication](/dynamic-qr/authentication), with `Content-Type: application/json`.
+
+## Body
+
+<ParamField body="reference" type="string" required>
+  Your own reference, such as an order or delivery number. Max 255 characters.
+</ParamField>
+
+<ParamField body="amount" type="number" required>
+  Amount the customer pays, in DZD. The QR code accepts only this amount. Must be greater than 0.
+</ParamField>
+
+<ParamField body="expires_in" type="integer">
+  How long the QR code stays valid, in milliseconds, counted from creation. Must be greater than 0. For example `900000` is 15 minutes. Default `600000` (10 minutes).
+</ParamField>
+
+<ParamField body="metadata" type="object">
+  Free-form data stored with the QR code, for example `delivery_id` and `agent_id`.
+</ParamField>
+
+<ParamField body="transfers" type="object[]">
+  Parts of `amount` credited to connected accounts of your merchant when the payment succeeds. The merchant keeps the rest. 1 to 20 lines, one per destination, adding up to at most `amount`. Accepted only on a VTPE that charges into the Mizaniya Pay SATIM account. Omit the field when you have no transfers.
+
+  <Expandable title="Transfer line">
+    <ParamField body="transfers[].destination" type="string" required>
+      The connected account Mizaniya id: `55` followed by 8 digits. The account must be approved with an active connection to your merchant.
+    </ParamField>
+    <ParamField body="transfers[].type" type="string" required>
+      `fixed` or `percentage`.
+    </ParamField>
+    <ParamField body="transfers[].value" type="number" required>
+      For `fixed`: a DZD amount with at most two decimals, at least 0.01. For `percentage`: from 0.01 to 100, at most two decimals, a share of `amount` rounded down to the centime.
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+Top-level fields other than these are ignored.
+
+<RequestExample>
+```bash cURL
+BODY='{"reference":"ORDER-2026-0001","amount":1500,"expires_in":900000,"metadata":{"delivery_id":"DLV-123","agent_id":"AGT-42"},"transfers":[{"destination":"5500000042","type":"percentage","value":10}]}'
+TS=$(date +%s)
+SIG=$(printf '%s%s' "$BODY" "$TS" | openssl dgst -sha256 -hmac "$HMAC_SECRET" -hex | sed 's/^.* //')
+
+curl -X POST "$BASE_URL/api/v1/qr/dynamic" \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "X-Signature: $SIG" \
+  -H "X-Timestamp: $TS" \
+  -H "qr-key: $QR_KEY" \
+  -H "Content-Type: application/json" \
+  --data-raw "$BODY" \
+  -o qr.png
+```
+</RequestExample>
+
+The body must be the exact string that was signed. Do not let the client re-serialize it.
+
+## Response
+
+<ResponseExample>
+```http 201 Created
+Content-Type: image/png
+
+<binary PNG data>
+```
+</ResponseExample>
+
+The body is the QR code image as binary PNG data. Save or display it as is. It is not JSON and not base64.
+
+The QR code encodes a Mizaniya Pay payment link unique to it. It is valid until creation time plus `expires_in`.
+
+Every successful call creates a new QR code. **Retrying a request creates another one.**
+
+## Full example
+
+```javascript Node.js 18+
+const crypto = require('crypto');
+const fs = require('fs');
+
+const { BASE_URL, API_KEY, HMAC_SECRET, QR_KEY } = process.env;
+
+async function createDynamicQr() {
+  const rawBody = JSON.stringify({
+    reference: 'ORDER-2026-0001',
+    amount: 1500,
+    expires_in: 15 * 60 * 1000,
+    metadata: { delivery_id: 'DLV-123', agent_id: 'AGT-42' },
+  });
+  const timestamp = Math.floor(Date.now() / 1000).toString();
+  const signature = crypto
+    .createHmac('sha256', HMAC_SECRET)
+    .update(rawBody + timestamp)
+    .digest('hex');
+
+  const res = await fetch(`${BASE_URL}/api/v1/qr/dynamic`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${API_KEY}`,
+      'X-Signature': signature,
+      'X-Timestamp': timestamp,
+      'qr-key': QR_KEY,
+    },
+    body: rawBody,
+  });
+
+  if (res.status !== 201) {
+    const error = await res.json();
+    throw new Error(`${error.statusCode} ${error.errorCode}: ${error.message}`);
+  }
+
+  fs.writeFileSync('qr.png', Buffer.from(await res.arrayBuffer()));
+}
+
+createDynamicQr().catch(console.error);
+```
+
+## Rate limit
+
+30 requests per minute per client. Requests above the limit get `429`. Wait before retrying.
+
+## Errors
+
+Errors are JSON. Branch on `errorCode`.
+
+| HTTP | errorCode | Cause |
+|---|---|---|
+| 400 | `VALIDATION400` | A field is missing or malformed. |
+| 400 | `DYNAMIC_QR400_CREATION_FAILED` | The QR code could not be created. Retry later. |
+| 400 | `DYNAMIC_QR400_VTPE_INACTIVE` | The VTPE of this `qr-key` is not active. |
+| 401 | `DYNAMIC_QR401_UNAUTHORIZED` | Missing or malformed headers, unknown API key, invalid signature, or unknown or inactive `qr-key`. |
+| 403 | `PARTNER_API403_MERCHANT_INACTIVE` | Your merchant account is not active. |
+| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | The VTPE does not accept transfers. No QR code was created. |
+| 422 | `PAYMENT422_TRANSFERS_INVALID` | A transfer is malformed, a destination is repeated, or the transfers add up to more than `amount`. No QR code was created. |
+| 422 | `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not an approved connected account with an active connection to your merchant. No QR code was created. |
+| 429 | none | Rate limit exceeded. |
+
+Error body:
+
+```json
+{
+  "statusCode": 401,
+  "message": "Invalid or missing credentials",
+  "errorCode": "DYNAMIC_QR401_UNAUTHORIZED",
+  "timestamp": "2026-09-24T10:22:00.000Z"
+}
+```

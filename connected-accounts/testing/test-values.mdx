@@ -1,0 +1,64 @@
+---
+title: "Test values"
+description: "Values accepted by a test key, one per outcome."
+---
+
+With a test key, any other value is refused with a `400` listing the allowed ones.
+
+## Create an account: `email`
+
+For [`/onboard`](/connected-accounts/api-reference/create-account). Any name and any valid phone number.
+
+| Email | Result |
+|---|---|
+| `success@mizaniyapay.test` | Succeeds. |
+| `duplicate-email@mizaniyapay.test` | `409 CONNECTED_ACCOUNT409_DUPLICATE_FIELDS`, `["email"]` |
+| `duplicate-phone@mizaniyapay.test` | `409 CONNECTED_ACCOUNT409_DUPLICATE_FIELDS`, `["phoneNumber"]` |
+| `duplicate-both@mizaniyapay.test` | `409 CONNECTED_ACCOUNT409_DUPLICATE_FIELDS`, `["email", "phoneNumber"]` |
+| `already-connected@mizaniyapay.test` | `409 CONNECTED_ACCOUNT409_ALREADY_CONNECTED` |
+
+## Link a Mizaniya Pay user: `mizaniyaId`
+
+For [`/link-existing-account`](/connected-accounts/api-reference/link-account).
+
+| mizaniyaId | Result |
+|---|---|
+| `0000000000` | Succeeds. |
+| `0000000001` | `404 CONNECTED_ACCOUNT404_PARTICULAR_NOT_FOUND` |
+| `0000000002` | `409 CONNECTED_ACCOUNT409_PARTICULAR_NOT_ELIGIBLE` |
+| `0000000003` | `409 CONNECTED_ACCOUNT409_ALREADY_CONNECTED` |
+
+## Link a connected account: `mizaniyaId`
+
+For [`/link-existing-account`](/connected-accounts/api-reference/link-account). With a test key these ids are connected accounts even though they start with `00`.
+
+| mizaniyaId | Result |
+|---|---|
+| `0000000004` | Succeeds. |
+| `0000000005` | `404 CONNECTED_ACCOUNT404_LINK_NOT_FOUND` |
+| `0000000006` | `409 CONNECTED_ACCOUNT409_NOT_ELIGIBLE` |
+| `0000000007` | `409 CONNECTED_ACCOUNT409_ALREADY_CONNECTED` |
+
+## Verification code
+
+On the hosted page.
+
+| Code | Result |
+|---|---|
+| `000000` | Succeeds. |
+| `000001` | Wrong code. |
+| `000002` | Expired code. |
+| `000003` | No code was sent. |
+| `000004` | The email or phone is now used by another account: the user is sent to your `failureUrl`. |
+
+## KYB: NIN
+
+On the hosted page. Any NIF and RIB, and the files of the chosen category are required: both commercial register files for `rc`, the auto-entrepreneur card for `auto`.
+
+| NIN | Result |
+|---|---|
+| `000000000000000000` | Succeeds: the account becomes `pending_approval`. |
+| `000000000000000001` | NIN already used by another account. |
+| `000000000000000002` | RIB already used by another account. |
+| `000000000000000003` | NIF, NIN and RIB already used. |
+| `000000000000000004` | NIF already used by another account. |

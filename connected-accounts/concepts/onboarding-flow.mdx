@@ -1,0 +1,68 @@
+---
+title: "Onboarding flow"
+description: "What happens between your API call and an approved account."
+---
+
+```mermaid
+sequenceDiagram
+    participant You as Your server
+    participant API as Mizaniya Pay API
+    participant User as Your user
+    participant Page as Hosted onboarding
+    You->>API: POST /onboarding/onboard or /link-existing-account
+    API-->>You: id, onboardingUrl
+    API->>User: Email with a 6-digit code
+    You->>User: Redirect to onboardingUrl
+    User->>Page: Enters the code
+    User->>Page: Submits the KYB
+    API-->>You: account.updated (pending_approval)
+    Page->>User: Redirect to your returnUrl
+    API-->>You: account.updated (approved or rejected)
+```
+
+## 1. Start
+
+Call [`/onboard`](/connected-accounts/api-reference/create-account) for a user without a Mizaniya Pay account, or [`/link-existing-account`](/connected-accounts/api-reference/link-account) for an existing one. You get the account `mizaniyaId` and an `onboardingUrl` valid for **24 hours**, and a pending **connection** between your merchant and the account.
+
+Calling again for the same user before they finish gives a fresh `onboardingUrl` on the same account; the previous link stops working.
+
+## 2. Verify the code
+
+We email a 6-digit code to the account owner, valid **5 minutes**. They can ask for a new one after 60 seconds.
+
+- `/onboard`: the code goes to the email you sent.
+- `/link-existing-account`: the code goes to the email of the existing account, so the user must own it to confirm.
+
+If the account had already passed KYB (for example an existing approved account you linked), your connection becomes `active` at this point and the user goes straight to your `returnUrl`.
+
+## 3. Submit the KYB
+
+The user picks their business category and sends their NIF, NIN, RIB and the matching documents:
+
+| Category | Documents |
+|---|---|
+| `rc` | Commercial register, front and back |
+| `auto` | Auto-entrepreneur card |
+
+The account moves to `pending_approval` and your connection becomes `active`. If the user switched category before submitting, only the documents of the chosen category are kept. The NIF, NIN and RIB must not be used by another connected account.
+
+For an account created with `/onboard`, this is also when their Mizaniya Pay account is created: they receive an email to set their password for the Mizaniya Pay app.
+
+## 4. Review
+
+Mizaniya Pay reviews the KYB:
+
+- **Approved**: the account can be used.
+- **Rejected**: `rejectionReason` says why. To let the user correct it, start a new onboarding with [`/link-existing-account`](/connected-accounts/api-reference/link-account) and the account's `mizaniyaId`. They see the reason and resubmit.
+
+Later, Mizaniya Pay can suspend or reactivate an account, and you can disable or enable your own connection from the dashboard.
+
+## When it doesn't finish
+
+| Situation | What the user sees | What you do |
+|---|---|---|
+| Link expired (24h) | Redirect to your `failureUrl` | Start a new onboarding to get a new link. |
+| Email or phone now used by another Mizaniya Pay account | Redirect to your `failureUrl` | Ask the user for other details, or use `/link-existing-account` if it's their account. |
+| User never comes back | Nothing | Nothing. The account stays `pending_kyb` and you can start again later. |
+
+Every change you need to act on is sent as an [`account.updated` webhook](/connected-accounts/webhooks/events).
