@@ -9,12 +9,15 @@ Connected accounts let you onboard your users onto Mizaniya Pay without building
   <Card title="Quickstart" icon="rocket" href="/connected-accounts/quickstart">
     Onboard your first test account in five steps.
   </Card>
+
   <Card title="API reference" icon="code" href="/connected-accounts/api-reference/create-account">
     Endpoints, fields, requests and responses.
   </Card>
+
   <Card title="Webhooks" icon="bell" href="/connected-accounts/webhooks/overview">
     Get notified when an account or its connection changes.
   </Card>
+
   <Card title="Test mode" icon="flask" href="/connected-accounts/testing/test-mode">
     Test values for every outcome. No email is sent.
   </Card>
@@ -22,18 +25,45 @@ Connected accounts let you onboard your users onto Mizaniya Pay without building
 
 ## At a glance
 
-| | |
-|---|---|
-| Account id | 10 digits, e.g. `5500000007` |
-| Onboarding link lifetime | 24 hours |
-| Verification code | 6 digits, emailed, valid 5 minutes |
-| KYB | NIF, NIN, RIB, and either the commercial register (front and back) or the auto-entrepreneur card |
-| Webhook event | `account.updated` |
+<table>
+  <colgroup>
+    <col width="198" />
+    <col width="499" />
+  </colgroup>
+  <thead>
+    <tr>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Account id</td>
+      <td>10 digits, e.g. `5500000007`</td>
+    </tr>
+    <tr>
+      <td>Onboarding link lifetime</td>
+      <td>24 hours</td>
+    </tr>
+    <tr>
+      <td>Verification code</td>
+      <td>6 digits, emailed, valid 5 minutes</td>
+    </tr>
+    <tr>
+      <td>KYB</td>
+      <td>NIF, NIN, RIB, and either the commercial register (front and back) or the auto-entrepreneur card</td>
+    </tr>
+    <tr>
+      <td>Webhook event</td>
+      <td>`account.updated`</td>
+    </tr>
+  </tbody>
+</table>
 
 ## Two ways to connect
 
 | Endpoint | Use it when |
-|---|---|
+| --- | --- |
 | [`POST /connected-accounts/onboarding/onboard`](/connected-accounts/api-reference/create-account) | Your user has no Mizaniya Pay account. One is created from the name, email and phone you send. |
 | [`POST /connected-accounts/onboarding/link-existing-account`](/connected-accounts/api-reference/link-account) | Your user already has a Mizaniya Pay account (their Mizaniya ID), or an existing connected account. |
 
