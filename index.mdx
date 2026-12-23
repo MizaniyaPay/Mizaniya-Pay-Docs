@@ -1,26 +1,35 @@
 ---
 title: "Mizaniya Pay developer docs"
 sidebarTitle: "Welcome"
-description: "Choose what you want to build."
+description: "Choose the product you integrate with."
 ---
 
 <CardGroup cols={2}>
-  <Card title="Payment Gateway" icon="credit-card" href="/payment-gateway/index">
+  <Card title="Payment Gateway" icon="credit-card" href="/payment-gateway/index" cta="Open the docs" arrow>
     Accept card payments on your own site or app.
   </Card>
-  <Card title="VTPE" icon="store" href="/vtpe/index">
-    Let customers pay your orders through Mizaniya Pay, and get told by webhook.
+  <Card title="VTPE" icon="store" href="/vtpe/index" cta="Open the docs" arrow>
+    Accept payments through a Virtual Terminal Payment Engine.
   </Card>
-  <Card title="Dynamic QR" icon="qrcode" href="/dynamic-qr/index">
-    Create a QR code for one exact amount that expires.
+  <Card title="Dynamic QR" icon="qrcode" href="/dynamic-qr/index" cta="Open the docs" arrow>
+    Create a fixed-amount, time-limited payment QR code.
   </Card>
-  <Card title="Connected Accounts" icon="users" href="/connected-accounts/index">
-    Onboard your users onto Mizaniya Pay and follow their review.
+  <Card title="Connected Accounts" icon="users" href="/connected-accounts/index" cta="Open the docs" arrow>
+    Onboard people onto Mizaniya Pay and follow their review.
   </Card>
 </CardGroup>
 
 ## Before you start
 
-<Card title="Base URLs and keys" icon="link" href="/base-urls" horizontal>
-  Which URL to call, which key to send, and how to test, for every product.
+<Card title="Base URLs and keys" icon="link" href="/base-urls" horizontal arrow>
+  Where to find your base URLs, which key to send, and how to test.
 </Card>
+
+## Go straight to a page
+
+| Product | Get started | API reference | Webhooks |
+|---|---|---|---|
+| [Payment Gateway](/payment-gateway/index) | [Quickstart](/payment-gateway/quickstart) | [Payments](/payment-gateway/api-reference/register-payment) | [Webhooks](/payment-gateway/webhooks/overview) |
+| [VTPE](/vtpe/index) | [Quickstart](/vtpe/quickstart) | [Overview](/vtpe/api-reference/introduction) | [Webhooks](/vtpe/concepts/webhooks) |
+| [Dynamic QR](/dynamic-qr/index) | [Authentication](/dynamic-qr/authentication) | [Create a QR](/dynamic-qr/api-reference/create-dynamic-qr) | – |
+| [Connected Accounts](/connected-accounts/index) | [Quickstart](/connected-accounts/quickstart) | [Onboarding](/connected-accounts/api-reference/create-account) | [Webhooks](/connected-accounts/webhooks/overview) |
