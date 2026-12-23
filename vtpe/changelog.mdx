@@ -5,6 +5,12 @@ description: "A record of all notable changes to the VTPE Integration API, inclu
 
 This page documents all notable changes to the VTPE Integration API. Breaking changes are marked with a **Breaking** badge. We recommend subscribing to release announcements through your partner account.
 
+## Unreleased: Static QR payment webhook
+
+* New webhook event `static_qr.payment.success`, sent when a customer pays on a static QR code and the payment has no reference.
+* It goes to every merchant with a Webhook URL, with the same headers and signature as the other events.
+* If you do not need it, answer HTTP 200 and ignore it. `payment.initialized`, `payment.success` and `payment.fail` are unchanged.
+
 ## Unreleased: Transfers to connected accounts
 
 * The product answer (`GET {API_URL}/{reference}`) accepts an optional `transfers` array. Omit it when you have none.

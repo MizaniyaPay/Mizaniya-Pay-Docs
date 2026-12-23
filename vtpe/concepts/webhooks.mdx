@@ -1,9 +1,9 @@
 ---
 title: "VTPE Webhook Events and Delivery"
-description: "VTPE sends signed POST webhooks for payment events. Learn about the event envelope, the three event types, retry behavior, acknowledgement, and signature verification."
+description: "VTPE sends signed POST webhooks for payment events. Learn about the event envelope, the event types, retry behavior, acknowledgement, and signature verification."
 ---
 
-VTPE delivers real-time payment lifecycle events to your Webhook URL via signed POST requests. This page describes the request headers, event envelope structure, the three event types, how to acknowledge delivery, retry behavior, and how to verify webhook signatures.
+VTPE delivers real-time payment lifecycle events to your Webhook URL via signed POST requests. This page describes the request headers, event envelope structure, the event types, how to acknowledge delivery, retry behavior, and how to verify webhook signatures.
 
 ## Webhook Request Headers
 
@@ -72,6 +72,24 @@ The `event` field identifies the payment lifecycle stage. The `data` field conta
 >   "data": {
 >     "reference": "ORDER-1001",
 >     "paymentId": "123e4567-e89b-12d3-a456-426614174000"
+>   }
+> }
+> ```
+
+> [tab] static_qr.payment.success
+>
+> Sent when a customer pays on one of your static QR codes, for payments without a reference:
+>
+> ```json theme={null}
+> {
+>   "event": "static_qr.payment.success",
+>   "data": {
+>     "paymentId": "123e4567-e89b-12d3-a456-426614174000",
+>     "orderId": "order_123456",
+>     "qrToken": "abc123def456",
+>     "amount": 1000,
+>     "currency": "DZD",
+>     "paidAt": "2026-12-23T10:30:00.000Z"
 >   }
 > }
 > ```

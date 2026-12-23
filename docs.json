@@ -145,7 +145,8 @@
               "vtpe/api-reference/webhooks/events",
               "vtpe/api-reference/webhooks/payment-initialized",
               "vtpe/api-reference/webhooks/payment-success",
-              "vtpe/api-reference/webhooks/payment-fail"
+              "vtpe/api-reference/webhooks/payment-fail",
+              "vtpe/api-reference/webhooks/static-qr-payment-success"
             ]
           },
           {

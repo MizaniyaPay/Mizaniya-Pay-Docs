@@ -1,6 +1,6 @@
 ---
 title: "VTPE Webhook Events: Complete Reference"
-description: "All three webhook events, common envelope, headers, acknowledgement format, and retry behavior for Mizaniya Pay VTPE integrations."
+description: "All webhook events, common envelope, headers, acknowledgement format, and retry behavior for Mizaniya Pay VTPE integrations."
 ---
 
 VTPE sends webhook events to notify your system about payment lifecycle changes. Your webhook handler receives all events at a single endpoint and must acknowledge each one with an HTTP 200 response. This page covers the common headers, envelope format, retry behavior, and the full event catalog.
@@ -61,6 +61,12 @@ If VTPE does not receive a 200 response, it will retry delivery.
 > [card] [payment.fail](/vtpe/api-reference/webhooks/payment-fail)
 >
 > Sent when a payment fails or is cancelled.
+
+> [card] [static_qr.payment.success](/vtpe/api-reference/webhooks/static-qr-payment-success)
+>
+> Sent when a customer pays on one of your static QR codes, for payments without a reference.
+
+New events may be added over time. Answer HTTP 200 to events you do not handle, so they are not retried.
 
 > [!WARNING]
 >
