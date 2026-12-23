@@ -37,6 +37,10 @@ The currency code.
 
 The payment confirmation timestamp in ISO 8601 format.
 
+**data.createdAt** `string` *required*
+
+When the customer started the payment, before paying, in ISO 8601 format.
+
 ## Payload Example
 
 ```json theme={null}
@@ -48,7 +52,8 @@ The payment confirmation timestamp in ISO 8601 format.
     "qrToken": "abc123def456",
     "amount": 1000,
     "currency": "DZD",
-    "paidAt": "2026-12-23T10:30:00.000Z"
+    "paidAt": "2026-12-23T10:30:00.000Z",
+    "createdAt": "2026-12-23T10:28:00.000Z"
   }
 }
 ```
