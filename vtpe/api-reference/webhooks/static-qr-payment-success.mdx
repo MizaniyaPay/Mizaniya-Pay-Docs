@@ -90,7 +90,7 @@ if event == "static_qr.payment.success":
 
 ## Retries
 
-If your endpoint does not answer with a 2xx status, VTPE sends the event again after about 1, 2, 4 and 8 minutes, then stops. The payment itself is not affected.
+If your endpoint does not answer with a 2xx status, VTPE sends the event again after about 1, 2, 4 and 8 minutes. If it still fails, VTPE tries again once a night for up to 4 nights, then stops. The payment itself is not affected.
 
 > [!WARNING]
 >
