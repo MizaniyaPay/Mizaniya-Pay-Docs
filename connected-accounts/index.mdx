@@ -6,7 +6,7 @@ description: "Create or link a Mizaniya Pay account for each of your users, let 
 Connected accounts let you onboard your users onto Mizaniya Pay without building any of it yourself. You call one endpoint; Mizaniya Pay emails the user a code, collects their KYB on a hosted page and reviews it.
 
 <CardGroup cols={2}>
-  <Card title="Quickstart" color="#10B981" icon="rocket" href="/connected-accounts/quickstart">
+  <Card title="Quickstart" color="" icon="rocket" href="/connected-accounts/quickstart">
     Onboard your first test account in five steps.
   </Card>
 
@@ -62,10 +62,28 @@ Connected accounts let you onboard your users onto Mizaniya Pay without building
 
 ## Two ways to connect
 
-| Endpoint | Use it when |
-| --- | --- |
-| [`POST /connected-accounts/onboarding/onboard`](/connected-accounts/api-reference/create-account) | Your user has no Mizaniya Pay account. One is created from the name, email and phone you send. |
-| [`POST /connected-accounts/onboarding/link-existing-account`](/connected-accounts/api-reference/link-account) | Your user already has a Mizaniya Pay account (their Mizaniya ID), or an existing connected account. |
+<table>
+  <colgroup>
+    <col width="325" />
+    <col width="370" />
+  </colgroup>
+  <thead>
+    <tr>
+      <th>Endpoint</th>
+      <th>Use it when</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>[`POST /connected-accounts/onboarding/onboard`](/connected-accounts/api-reference/create-account)</td>
+      <td>Your user has no Mizaniya Pay account. One is created from the name, email and phone you send.</td>
+    </tr>
+    <tr>
+      <td>[`POST /connected-accounts/onboarding/link-existing-account`](/connected-accounts/api-reference/link-account)</td>
+      <td>Your user already has a Mizaniya Pay account (their Mizaniya ID), or an existing connected account.</td>
+    </tr>
+  </tbody>
+</table>
 
 ## How it works
 
