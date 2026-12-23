@@ -1,5 +1,6 @@
 ---
 title: "VTPE Webhook Events and Delivery"
+sidebarTitle: "Webhooks"
 description: "VTPE sends signed POST webhooks for payment events. Learn about the event envelope, the event types, retry behavior, acknowledgement, and signature verification."
 ---
 
@@ -19,7 +20,7 @@ Every webhook request from VTPE includes the following three headers:
 
 All VTPE webhook events use a common envelope:
 
-```json theme={null}
+```json
 {
   "event": "string",
   "data": {}
@@ -28,78 +29,85 @@ All VTPE webhook events use a common envelope:
 
 The `event` field identifies the payment lifecycle stage. The `data` field contains event-specific payload data.
 
-> [tab] payment.initialized
->
-> Sent when a payment session is created:
->
-> ```json theme={null}
-> {
->   "event": "payment.initialized",
->   "data": {
->     "reference": "ORDER-1001",
->     "amount": 2500,
->     "currency": "DZD",
->     "paymentId": "123e4567-e89b-12d3-a456-426614174000"
->   }
-> }
-> ```
+<Tabs>
+<Tab title="payment.initialized">
 
-> [tab] payment.success
->
-> Sent when the customer completes the payment:
->
-> ```json theme={null}
-> {
->   "event": "payment.success",
->   "data": {
->     "reference": "ORDER-1001",
->     "amount": 2500,
->     "currency": "DZD",
->     "paidAt": "2026-06-02T15:30:00Z",
->     "paymentId": "123e4567-e89b-12d3-a456-426614174000",
->     "channel": "AGENCY"
->   }
-> }
-> ```
+Sent when a payment session is created:
 
-> [tab] payment.fail
->
-> Sent when the payment fails or is cancelled:
->
-> ```json theme={null}
-> {
->   "event": "payment.fail",
->   "data": {
->     "reference": "ORDER-1001",
->     "paymentId": "123e4567-e89b-12d3-a456-426614174000"
->   }
-> }
-> ```
+```json
+{
+  "event": "payment.initialized",
+  "data": {
+    "reference": "ORDER-1001",
+    "amount": 2500,
+    "currency": "DZD",
+    "paymentId": "123e4567-e89b-12d3-a456-426614174000"
+  }
+}
+```
 
-> [tab] static_qr.payment.success
->
-> Sent when a customer pays on one of your static QR codes, for payments without a reference:
->
-> ```json theme={null}
-> {
->   "event": "static_qr.payment.success",
->   "data": {
->     "paymentId": "123e4567-e89b-12d3-a456-426614174000",
->     "orderId": "order_123456",
->     "qrToken": "abc123def456",
->     "amount": 1000,
->     "currency": "DZD",
->     "paidAt": "2026-12-23T10:30:00.000Z",
->     "createdAt": "2026-12-23T10:28:00.000Z"
->   }
-> }
-> ```
+</Tab>
+<Tab title="payment.success">
+
+Sent when the customer completes the payment:
+
+```json
+{
+  "event": "payment.success",
+  "data": {
+    "reference": "ORDER-1001",
+    "amount": 2500,
+    "currency": "DZD",
+    "paidAt": "2026-06-02T15:30:00Z",
+    "paymentId": "123e4567-e89b-12d3-a456-426614174000",
+    "channel": "AGENCY"
+  }
+}
+```
+
+</Tab>
+<Tab title="payment.fail">
+
+Sent when the payment fails or is cancelled:
+
+```json
+{
+  "event": "payment.fail",
+  "data": {
+    "reference": "ORDER-1001",
+    "paymentId": "123e4567-e89b-12d3-a456-426614174000"
+  }
+}
+```
+
+</Tab>
+<Tab title="static_qr.payment.success">
+
+Sent when a customer pays on one of your static QR codes, for payments without a reference:
+
+```json
+{
+  "event": "static_qr.payment.success",
+  "data": {
+    "paymentId": "123e4567-e89b-12d3-a456-426614174000",
+    "orderId": "order_123456",
+    "qrToken": "abc123def456",
+    "amount": 1000,
+    "currency": "DZD",
+    "paidAt": "2026-12-23T10:30:00.000Z",
+    "createdAt": "2026-12-23T10:28:00.000Z"
+  }
+}
+```
+
+</Tab>
+</Tabs>
 
 ## Acknowledging Webhooks
 
 Your endpoint must return HTTP 200 with the following JSON body to confirm receipt:
 
-```json theme={null}
+```json
 {
   "success": true
 }
@@ -115,6 +123,7 @@ VTPE retries webhook deliveries when your endpoint returns a non-2xx response. T
 
 Always verify the `X-Signature` header before processing any webhook payload. VTPE signs each webhook using HMAC-SHA256 of the raw request body concatenated with the `X-Timestamp` value. For complete implementation details, see the [Webhook Security guide](/vtpe/guides/webhook-security).
 
-> [!WARNING]
->
-> Always verify the `X-Signature` header before processing any webhook payload. Unverified webhooks may be forged.
+<Warning>
+Always verify the `X-Signature` header before processing any webhook payload. Unverified webhooks may be forged.
+
+</Warning>

@@ -1,5 +1,6 @@
 ---
 title: "VTPE Integration: Architecture and Component Overview"
+sidebarTitle: "How it works"
 description: "VTPE calls your Product Information API for payment details and POSTs webhooks for lifecycle events. Learn the two-component integration model, configuration, and end-to-end flow."
 ---
 
@@ -34,9 +35,10 @@ The following flow describes a full VTPE payment:
 5. The customer completes, fails, or cancels the payment.
 6. VTPE sends a `payment.success` or `payment.fail` webhook to your Webhook URL.
 
-> [!NOTE]
->
-> If the customer has already paid for a reference, return `409 Conflict` with code `ALREADY_PAID` so VTPE can surface a clear error message.
+<Note>
+If the customer has already paid for a reference, return `409 Conflict` with code `ALREADY_PAID` so VTPE can surface a clear error message.
+
+</Note>
 
 ## Authentication Flow
 
@@ -49,6 +51,7 @@ Webhook requests also include an HMAC signature for verification:
 
 * `X-Signature: GENERATED_SIGNATURE`
 
-> [!TIP]
->
-> For details on setting up your API URL, Webhook URL, and authentication credentials, see the [Configuration guide](/vtpe/guides/configuration).
+<Tip>
+For details on setting up your API URL, Webhook URL, and authentication credentials, see the [Configuration guide](/vtpe/guides/configuration).
+
+</Tip>

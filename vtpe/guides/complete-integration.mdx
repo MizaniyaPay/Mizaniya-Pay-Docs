@@ -1,5 +1,6 @@
 ---
 title: "Complete VTPE Integration Example"
+sidebarTitle: "Complete example"
 description: "End-to-end VTPE integration code showing the Product Information API, webhook handler with signature verification, and all three event types."
 ---
 
@@ -9,14 +10,15 @@ This page provides a complete, working integration example that combines all VTP
 
 Set the following environment variables before starting your server:
 
-```bash theme={null}
+```bash
 VTPE_API_SECRET=your_api_secret
 VTPE_HMAC_SECRET=your_hmac_secret
 ```
 
 ## Complete Integration
 
-```javascript Node.js theme={null}
+<CodeGroup>
+```javascript Node.js
 import express from "express";
 import crypto from "crypto";
 
@@ -131,7 +133,7 @@ app.listen(3000, () => {
 });
 ```
 
-```python Python theme={null}
+```python Python
 from flask import Flask, request, jsonify
 import os
 import hmac
@@ -235,9 +237,11 @@ def handle_webhook():
 if __name__ == "__main__":
     app.run(port=3000)
 ```
+</CodeGroup>
 
-> [!NOTE]
->
-> The database calls (`db.findOrder`, `db.createPendingPayment`, etc.) are pseudocode. Replace them with your actual database client logic.
+<Note>
+The database calls (`db.findOrder`, `db.createPendingPayment`, etc.) are pseudocode. Replace them with your actual database client logic.
+
+</Note>
 
 For details on securing your webhooks, see the [Webhook Security guide](/vtpe/guides/webhook-security). For production best practices, see the [Best Practices guide](/vtpe/guides/best-practices).

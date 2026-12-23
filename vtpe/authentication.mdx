@@ -1,5 +1,6 @@
 ---
 title: "Authenticate with the Mizaniya Pay VTPE Platform"
+sidebarTitle: "Authentication"
 description: "Learn all three authentication mechanisms used between VTPE and partner APIs: Bearer API Secret, X-Timestamp header, and HMAC signature verification for webhooks."
 ---
 
@@ -7,9 +8,9 @@ Mizaniya Pay VTPE uses authentication in both directions. VTPE authenticates all
 
 ## API Secret
 
-VTPE includes your API Secret in an `Authorization` header on every request it sends to your API and on every webhook. Use the same header when calling VTPE APIs from your system.
+VTPE includes your API Secret in an `Authorization` header on every request it sends to your API and on every webhook. When **you** call VTPE, the header and key depend on the endpoint: see [Base URLs and keys](/base-urls#vtpe-which-key-to-use).
 
-```text theme={null}
+```text
 Authorization: Bearer YOUR_API_SECRET
 ```
 
@@ -17,7 +18,7 @@ Authorization: Bearer YOUR_API_SECRET
 
 All requests between VTPE and your API include an `X-Timestamp` header with a Unix timestamp. This timestamp is used as part of the HMAC signature calculation for webhooks and helps prevent replay attacks on standard API requests.
 
-```text theme={null}
+```text
 X-Timestamp: 1717344000
 ```
 
@@ -25,7 +26,7 @@ X-Timestamp: 1717344000
 
 VTPE signs every webhook request with an HMAC-SHA256 signature and includes it in the `X-Signature` header. The signature is computed by concatenating the raw request body with the timestamp string, then hashing with your HMAC Secret.
 
-```text theme={null}
+```text
 X-Signature: GENERATED_SIGNATURE
 ```
 
@@ -39,10 +40,12 @@ When you receive any request from VTPE, perform the following checks in order:
 * Check that the `X-Timestamp` value is within an acceptable time window. We recommend rejecting timestamps older than 5 minutes or more than 5 minutes in the future
 * For webhook POST requests, verify the `X-Signature` header matches the HMAC signature you compute locally
 
-> [!WARNING]
->
-> Always reject requests with a missing or invalid `Authorization` header. Do not process the request if authentication fails.
+<Warning>
+Always reject requests with a missing or invalid `Authorization` header. Do not process the request if authentication fails.
 
-> [!TIP]
->
-> Use a timestamp window of ±5 minutes to prevent replay attacks without being overly strict on minor clock skew.
+</Warning>
+
+<Tip>
+Use a timestamp window of ±5 minutes to prevent replay attacks without being overly strict on minor clock skew.
+
+</Tip>

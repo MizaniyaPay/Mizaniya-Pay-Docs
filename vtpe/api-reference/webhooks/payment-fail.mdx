@@ -1,5 +1,6 @@
 ---
 title: "payment.fail: Payment Failed or Cancelled Event"
+sidebarTitle: "payment.fail"
 description: "Reference for the payment.fail webhook event, including event data fields, payload example, and handler implementations in JavaScript and Python."
 ---
 
@@ -7,21 +8,27 @@ The `payment.fail` event is sent when a payment fails or is cancelled. Use this 
 
 ## Event Data
 
-**event** `string` *required*
+<ResponseField name="event" type="string" required>
 
 Always `payment.fail`.
 
-**data.reference** `string` *required*
+</ResponseField>
+
+<ResponseField name="data.reference" type="string" required>
 
 The payment reference from your system.
 
-**data.paymentId** `string` *required*
+</ResponseField>
+
+<ResponseField name="data.paymentId" type="string" required>
 
 The unique VTPE payment identifier.
 
+</ResponseField>
+
 ## Payload Example
 
-```json theme={null}
+```json
 {
   "event": "payment.fail",
   "data": {
@@ -33,7 +40,8 @@ The unique VTPE payment identifier.
 
 ## Handling This Event
 
-```javascript Node.js theme={null}
+<CodeGroup>
+```javascript Node.js
 if (event === "payment.fail") {
   await db.cancelOrder({
     reference: data.reference,
@@ -43,7 +51,7 @@ if (event === "payment.fail") {
 }
 ```
 
-```python Python theme={null}
+```python Python
 if event == "payment.fail":
     db.cancel_order(
         reference=data["reference"],
@@ -51,7 +59,9 @@ if event == "payment.fail":
     )
     # Optionally notify the customer
 ```
+</CodeGroup>
 
-> [!TIP]
->
-> Use the `reference` field to look up the associated order in your database and release any reservations or inventory holds tied to that order.
+<Tip>
+Use the `reference` field to look up the associated order in your database and release any reservations or inventory holds tied to that order.
+
+</Tip>

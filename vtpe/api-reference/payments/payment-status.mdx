@@ -1,5 +1,6 @@
 ---
 title: "Payment Status API: GET /partner/payments/v1/{reference}/status"
+sidebarTitle: "Get payment status"
 description: "Query the current lock and payment state of a product reference. Use this to reconcile missing webhooks or check status before releasing a product."
 ---
 
@@ -7,25 +8,29 @@ The Payment Status API lets you query, at any time, whether Mizaniya Pay holds a
 
 ## Endpoint
 
-```text theme={null}
-GET /partner/payments/v1/{reference}/status
+```http
+GET {VTPE_BASE_URL}/partner/payments/v1/{reference}/status
 ```
+
+`{VTPE_BASE_URL}` is the **API URL** in the Partner Portal. See [Base URLs and keys](/base-urls).
 
 ## Authentication
 
-This endpoint uses your Mizaniya Pay API key, passed as a header:
+Send your **API Secret**, the same one VTPE sends to your server, in the `x-api-key` header. The global API key used for static QR codes does not work here.
 
-```text theme={null}
-x-api-key: YOUR_API_KEY
+```text
+x-api-key: YOUR_API_SECRET
 ```
 
 Your API key identifies your merchant account. Results are scoped to it. A reference belonging to another merchant is returned as `not_found`.
 
 ## Path Parameters
 
-**reference** `string` *required*
+<ParamField path="reference" type="string" required>
 
 The product reference you returned from your Product Information API. Non-empty, maximum 255 characters. URL-encode it if it contains reserved characters.
+
+</ParamField>
 
 ## Rate Limit
 
@@ -43,15 +48,16 @@ Branch on `locked` first. If you need to distinguish "sold" from "never paid", a
 | `refunded` | `false` | `false` | A payment was refunded. | Safe to release the product. |
 | `not_found` | `false` | `false` | No record of this reference under your account. | Safe to release the product. |
 
-> [!WARNING]
->
-> Only `released`, `refunded`, and `not_found` mean nothing is held. Treat any other stage as still held. On any error response, do not release the lock.
+<Warning>
+Only `released`, `refunded`, and `not_found` mean nothing is held. Treat any other stage as still held. On any error response, do not release the lock.
+
+</Warning>
 
 ## Response Envelope
 
 Every successful call returns HTTP 200 with this envelope:
 
-```json theme={null}
+```json
 {
   "message": "success",
   "statusCode": 200,
@@ -63,340 +69,390 @@ Every successful call returns HTTP 200 with this envelope:
 
 The fields below are the contents of `data`. All timestamps are UTC ISO-8601.
 
-**reference** `string`
+<ResponseField name="reference" type="string">
 
 The product reference you queried, echoed back.
 
-**stage** `enum`
+</ResponseField>
+
+<ResponseField name="stage" type="enum">
 
 One of `locked`, `paid`, `released`, `refunded`, `not_found`. Branch on this field for business logic.
 
-**locked** `boolean`
+</ResponseField>
+
+<ResponseField name="locked" type="boolean">
 
 `true` only while Mizaniya Pay is actively holding this reference. The single field to check for a one-shot branch.
 
-**paid** `boolean`
+</ResponseField>
+
+<ResponseField name="paid" type="boolean">
 
 `true` once a payment for this reference has succeeded.
 
-**lockReleaseTime** `string | null`
+</ResponseField>
+
+<ResponseField name="lockReleaseTime" type="string | null">
 
 UTC ISO-8601 timestamp at which the lock expires. `null` when nothing is locked, and also `null` when the locking attempt carries no expiry (the lock is still considered held).
 
-**paymentId** `string | null`
+</ResponseField>
+
+<ResponseField name="paymentId" type="string | null">
 
 Identifier of the attempt that decided the `stage`. Matches the `paymentId` on VTPE webhooks. `null` only when `stage` is `not_found`.
 
-**channel** `string`
+</ResponseField>
+
+<ResponseField name="channel" type="string">
 
 Always `AGENCY`, matching the `channel` field on the `payment.success` webhook.
 
-**currency** `string`
+</ResponseField>
+
+<ResponseField name="currency" type="string">
 
 Currency of the deciding attempt. Defaults to `DZD` when `stage` is `not_found`.
 
-**amount** `number | null`
+</ResponseField>
+
+<ResponseField name="amount" type="number | null">
 
 Amount of the deciding attempt. `null` only when `stage` is `not_found`.
 
-**transfers** `array`
+</ResponseField>
+
+<ResponseField name="transfers" type="array">
 
 Your transfers to connected accounts on this payment, in DZD. Empty when there are none. Same items as in [payment.success](/vtpe/api-reference/webhooks/payment-success).
 
-**payment** `object | null`
+</ResponseField>
+
+<ResponseField name="payment" type="object | null">
 
 Detail of the deciding attempt. `null` only when `stage` is `not_found`.
 
+</ResponseField>
+
 **payment fields**
 
-**payment.status** `enum`
+<ResponseField name="payment.status" type="enum">
 
 Internal payment status: `pending`, `processing`, `success`, `failed`, `refunded`. Prefer `stage` for branching; this field is for diagnostics only.
 
-**payment.paidAt** `string | null`
+</ResponseField>
+
+<ResponseField name="payment.paidAt" type="string | null">
 
 UTC ISO-8601 timestamp of completion. `null` unless the attempt was paid.
 
-**payment.orderId** `string | null`
+</ResponseField>
+
+<ResponseField name="payment.orderId" type="string | null">
 
 SATIM order identifier, present once the attempt reaches a final state.
 
-**payment.webhookDelivery** `string | null`
+</ResponseField>
+
+<ResponseField name="payment.webhookDelivery" type="string | null">
 
 Delivery state of the outcome webhook sent to you: `success`, `fail`, `pending`, or `null` if none was due yet. If `fail` or `pending`, you likely never received the confirmation — this endpoint is the recovery path.
 
-**payment.createdAt** `string`
+</ResponseField>
+
+<ResponseField name="payment.createdAt" type="string">
 
 UTC ISO-8601 timestamp when the attempt was created.
 
-**payment.updatedAt** `string`
+</ResponseField>
+
+<ResponseField name="payment.updatedAt" type="string">
 
 UTC ISO-8601 timestamp when the attempt was last updated.
 
+</ResponseField>
+
 ## Response Examples
 
-> [tab] locked
->
-> A payment attempt is in progress. Keep the product reserved. Do not sell or release it until the lock expires or you receive a final webhook.
->
-> **Variant 1: Lock with a recorded expiry**
->
-> ```json theme={null}
-> {
->   "message": "success",
->   "statusCode": 200,
->   "data": {
->     "reference": "YAL-000123",
->     "stage": "locked",
->     "locked": true,
->     "paid": false,
->     "lockReleaseTime": "2026-07-26T18:07:41.057Z",
->     "paymentId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
->     "channel": "AGENCY",
->     "amount": 4500,
->     "currency": "DZD",
->     "payment": {
->       "paymentId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
->       "status": "processing",
->       "amount": 4500,
->       "currency": "DZD",
->       "paidAt": null,
->       "orderId": null,
->       "webhookDelivery": "pending",
->       "createdAt": "2026-07-26T17:54:41.057Z",
->       "updatedAt": "2026-07-26T17:54:41.057Z"
->     }
->   }
-> }
-> ```
->
-> **Variant 2: Lock with no recorded expiry**
->
-> A payment attempt is in progress but carries no expiry timestamp. Because the lock expiry cannot be proved, it is still reported as held. Treat this exactly like variant 1.
->
-> ```json theme={null}
-> {
->   "message": "success",
->   "statusCode": 200,
->   "data": {
->     "reference": "YAL-000123",
->     "stage": "locked",
->     "locked": true,
->     "paid": false,
->     "lockReleaseTime": null,
->     "paymentId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
->     "channel": "AGENCY",
->     "amount": 4500,
->     "currency": "DZD",
->     "payment": {
->       "paymentId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
->       "status": "processing",
->       "amount": 4500,
->       "currency": "DZD",
->       "paidAt": null,
->       "orderId": null,
->       "webhookDelivery": null,
->       "createdAt": "2026-07-26T17:54:41.057Z",
->       "updatedAt": "2026-07-26T17:54:41.057Z"
->     }
->   }
-> }
-> ```
+<Tabs>
+<Tab title="locked">
 
-> [tab] paid
->
-> The customer paid. Mark the product sold. Authoritative even if `payment.webhookDelivery` is `fail`.
->
-> ```json theme={null}
-> {
->   "message": "success",
->   "statusCode": 200,
->   "data": {
->     "reference": "YAL-000123",
->     "stage": "paid",
->     "locked": false,
->     "paid": true,
->     "lockReleaseTime": null,
->     "paymentId": "3d9f1e77-2b64-4c8a-9f0d-7a1e5c2b8f43",
->     "channel": "AGENCY",
->     "amount": 4500,
->     "currency": "DZD",
->     "payment": {
->       "paymentId": "3d9f1e77-2b64-4c8a-9f0d-7a1e5c2b8f43",
->       "status": "success",
->       "amount": 4500,
->       "currency": "DZD",
->       "paidAt": "2026-07-26T17:57:41.057Z",
->       "orderId": "SATIM-ORD-88213",
->       "webhookDelivery": "fail",
->       "createdAt": "2026-07-26T17:54:41.057Z",
->       "updatedAt": "2026-07-26T17:57:41.057Z"
->     }
->   }
-> }
-> ```
+A payment attempt is in progress. Keep the product reserved. Do not sell or release it until the lock expires or you receive a final webhook.
 
-> [tab] released
->
-> Attempts exist but none succeeded and the lock is gone. Safe to release the product.
->
-> ```json theme={null}
-> {
->   "message": "success",
->   "statusCode": 200,
->   "data": {
->     "reference": "YAL-000123",
->     "stage": "released",
->     "locked": false,
->     "paid": false,
->     "lockReleaseTime": null,
->     "paymentId": "6ba7b810-9dad-41d1-80b4-00c04fd430c8",
->     "channel": "AGENCY",
->     "amount": 4500,
->     "currency": "DZD",
->     "payment": {
->       "paymentId": "6ba7b810-9dad-41d1-80b4-00c04fd430c8",
->       "status": "failed",
->       "amount": 4500,
->       "currency": "DZD",
->       "paidAt": null,
->       "orderId": null,
->       "webhookDelivery": null,
->       "createdAt": "2026-07-26T17:54:41.057Z",
->       "updatedAt": "2026-07-26T17:58:41.057Z"
->     }
->   }
-> }
-> ```
+**Variant 1: Lock with a recorded expiry**
 
-> [tab] refunded
->
-> A payment was refunded. Safe to release the product.
->
-> ```json theme={null}
-> {
->   "message": "success",
->   "statusCode": 200,
->   "data": {
->     "reference": "YAL-000123",
->     "stage": "refunded",
->     "locked": false,
->     "paid": false,
->     "lockReleaseTime": null,
->     "paymentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
->     "channel": "AGENCY",
->     "amount": 4500,
->     "currency": "DZD",
->     "payment": {
->       "paymentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
->       "status": "refunded",
->       "amount": 4500,
->       "currency": "DZD",
->       "paidAt": "2026-07-26T17:29:41.057Z",
->       "orderId": "SATIM-ORD-77102",
->       "webhookDelivery": null,
->       "createdAt": "2026-07-26T17:54:41.057Z",
->       "updatedAt": "2026-07-26T17:54:41.057Z"
->     }
->   }
-> }
-> ```
+```json
+{
+  "message": "success",
+  "statusCode": 200,
+  "data": {
+    "reference": "YAL-000123",
+    "stage": "locked",
+    "locked": true,
+    "paid": false,
+    "lockReleaseTime": "2026-07-26T18:07:41.057Z",
+    "paymentId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+    "channel": "AGENCY",
+    "amount": 4500,
+    "currency": "DZD",
+    "payment": {
+      "paymentId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+      "status": "processing",
+      "amount": 4500,
+      "currency": "DZD",
+      "paidAt": null,
+      "orderId": null,
+      "webhookDelivery": "pending",
+      "createdAt": "2026-07-26T17:54:41.057Z",
+      "updatedAt": "2026-07-26T17:54:41.057Z"
+    }
+  }
+}
+```
 
-> [tab] not\_found
->
-> No record of this reference under your account. Safe to release the product.
->
-> ```json theme={null}
-> {
->   "message": "success",
->   "statusCode": 200,
->   "data": {
->     "reference": "YAL-000123",
->     "stage": "not_found",
->     "locked": false,
->     "paid": false,
->     "lockReleaseTime": null,
->     "paymentId": null,
->     "channel": "AGENCY",
->     "amount": null,
->     "currency": "DZD",
->     "payment": null
->   }
-> }
-> ```
+**Variant 2: Lock with no recorded expiry**
+
+A payment attempt is in progress but carries no expiry timestamp. Because the lock expiry cannot be proved, it is still reported as held. Treat this exactly like variant 1.
+
+```json
+{
+  "message": "success",
+  "statusCode": 200,
+  "data": {
+    "reference": "YAL-000123",
+    "stage": "locked",
+    "locked": true,
+    "paid": false,
+    "lockReleaseTime": null,
+    "paymentId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+    "channel": "AGENCY",
+    "amount": 4500,
+    "currency": "DZD",
+    "payment": {
+      "paymentId": "f47ac10b-58cc-4372-a567-0e02b2c3d479",
+      "status": "processing",
+      "amount": 4500,
+      "currency": "DZD",
+      "paidAt": null,
+      "orderId": null,
+      "webhookDelivery": null,
+      "createdAt": "2026-07-26T17:54:41.057Z",
+      "updatedAt": "2026-07-26T17:54:41.057Z"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab title="paid">
+
+The customer paid. Mark the product sold. Authoritative even if `payment.webhookDelivery` is `fail`.
+
+```json
+{
+  "message": "success",
+  "statusCode": 200,
+  "data": {
+    "reference": "YAL-000123",
+    "stage": "paid",
+    "locked": false,
+    "paid": true,
+    "lockReleaseTime": null,
+    "paymentId": "3d9f1e77-2b64-4c8a-9f0d-7a1e5c2b8f43",
+    "channel": "AGENCY",
+    "amount": 4500,
+    "currency": "DZD",
+    "payment": {
+      "paymentId": "3d9f1e77-2b64-4c8a-9f0d-7a1e5c2b8f43",
+      "status": "success",
+      "amount": 4500,
+      "currency": "DZD",
+      "paidAt": "2026-07-26T17:57:41.057Z",
+      "orderId": "SATIM-ORD-88213",
+      "webhookDelivery": "fail",
+      "createdAt": "2026-07-26T17:54:41.057Z",
+      "updatedAt": "2026-07-26T17:57:41.057Z"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab title="released">
+
+Attempts exist but none succeeded and the lock is gone. Safe to release the product.
+
+```json
+{
+  "message": "success",
+  "statusCode": 200,
+  "data": {
+    "reference": "YAL-000123",
+    "stage": "released",
+    "locked": false,
+    "paid": false,
+    "lockReleaseTime": null,
+    "paymentId": "6ba7b810-9dad-41d1-80b4-00c04fd430c8",
+    "channel": "AGENCY",
+    "amount": 4500,
+    "currency": "DZD",
+    "payment": {
+      "paymentId": "6ba7b810-9dad-41d1-80b4-00c04fd430c8",
+      "status": "failed",
+      "amount": 4500,
+      "currency": "DZD",
+      "paidAt": null,
+      "orderId": null,
+      "webhookDelivery": null,
+      "createdAt": "2026-07-26T17:54:41.057Z",
+      "updatedAt": "2026-07-26T17:58:41.057Z"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab title="refunded">
+
+A payment was refunded. Safe to release the product.
+
+```json
+{
+  "message": "success",
+  "statusCode": 200,
+  "data": {
+    "reference": "YAL-000123",
+    "stage": "refunded",
+    "locked": false,
+    "paid": false,
+    "lockReleaseTime": null,
+    "paymentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+    "channel": "AGENCY",
+    "amount": 4500,
+    "currency": "DZD",
+    "payment": {
+      "paymentId": "0f8fad5b-d9cb-469f-a165-70867728950e",
+      "status": "refunded",
+      "amount": 4500,
+      "currency": "DZD",
+      "paidAt": "2026-07-26T17:29:41.057Z",
+      "orderId": "SATIM-ORD-77102",
+      "webhookDelivery": null,
+      "createdAt": "2026-07-26T17:54:41.057Z",
+      "updatedAt": "2026-07-26T17:54:41.057Z"
+    }
+  }
+}
+```
+
+</Tab>
+<Tab title="not\_found">
+
+No record of this reference under your account. Safe to release the product.
+
+```json
+{
+  "message": "success",
+  "statusCode": 200,
+  "data": {
+    "reference": "YAL-000123",
+    "stage": "not_found",
+    "locked": false,
+    "paid": false,
+    "lockReleaseTime": null,
+    "paymentId": null,
+    "channel": "AGENCY",
+    "amount": null,
+    "currency": "DZD",
+    "payment": null
+  }
+}
+```
+
+</Tab>
+</Tabs>
 
 ## Error Responses
 
 Errors carry a stable `errorCode` to branch on. The human-readable `message` may change. On any error, do not release the lock. Retry or fall back to your existing reconciliation process.
 
-> [accordion] 401 — Missing or unrecognized API key
->
-> The `x-api-key` header was absent, empty, sent more than once, or does not match any active key. Also returned when the merchant behind the key no longer exists.
->
-> ```json theme={null}
-> {
->   "statusCode": 401,
->   "message": "Invalid or missing api-key",
->   "errorCode": "PARTNER_API401_UNAUTHORIZED",
->   "timestamp": "2026-07-26T17:59:41.058Z"
-> }
-> ```
+<AccordionGroup>
+<Accordion title="401 — Missing or unrecognized API key">
 
-> [accordion] 403 — Merchant account is not active
->
-> The key is valid but the merchant account is not in an active state. Contact Mizaniya Pay support.
->
-> ```json theme={null}
-> {
->   "statusCode": 403,
->   "message": "Merchant account is not active",
->   "errorCode": "PARTNER_API403_MERCHANT_INACTIVE",
->   "timestamp": "2026-07-26T17:59:41.058Z",
->   "details": {
->     "merchantId": "9c1f8a52-1d3e-4b7a-9f10-2c4e6a8b0d11"
->   }
-> }
-> ```
+The `x-api-key` header was absent, empty, sent more than once, or does not match any active key. Also returned when the merchant behind the key no longer exists.
 
-> [accordion] 400 — Invalid reference
->
-> The reference failed validation. It must be a non-empty string of at most 255 characters.
->
-> ```json theme={null}
-> {
->   "statusCode": 400,
->   "message": "Dto validation error",
->   "errorCode": "VALIDATION400",
->   "timestamp": "2026-07-26T17:59:41.058Z",
->   "details": {
->     "errors": [
->       {
->         "field": "referenceId",
->         "errors": ["referenceId must be shorter than or equal to 255 characters"]
->       }
->     ]
->   }
-> }
-> ```
+```json
+{
+  "statusCode": 401,
+  "message": "Invalid or missing api-key",
+  "errorCode": "PARTNER_API401_UNAUTHORIZED",
+  "timestamp": "2026-07-26T17:59:41.058Z"
+}
+```
 
-> [accordion] 429 — Rate limit exceeded
->
-> You exceeded 60 requests per minute. Back off and retry. This endpoint is safe to call again at any time.
->
-> ```json theme={null}
-> {
->   "statusCode": 429,
->   "message": "ThrottlerException: Too Many Requests"
-> }
-> ```
+</Accordion>
+<Accordion title="403 — Merchant account is not active">
+
+The key is valid but the merchant account is not in an active state. Contact Mizaniya Pay support.
+
+```json
+{
+  "statusCode": 403,
+  "message": "Merchant account is not active",
+  "errorCode": "PARTNER_API403_MERCHANT_INACTIVE",
+  "timestamp": "2026-07-26T17:59:41.058Z",
+  "details": {
+    "merchantId": "9c1f8a52-1d3e-4b7a-9f10-2c4e6a8b0d11"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="400 — Invalid reference">
+
+The reference failed validation. It must be a non-empty string of at most 255 characters.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Dto validation error",
+  "errorCode": "VALIDATION400",
+  "timestamp": "2026-07-26T17:59:41.058Z",
+  "details": {
+    "errors": [
+      {
+        "field": "referenceId",
+        "errors": ["referenceId must be shorter than or equal to 255 characters"]
+      }
+    ]
+  }
+}
+```
+
+</Accordion>
+<Accordion title="429 — Rate limit exceeded">
+
+You exceeded 60 requests per minute. Back off and retry. This endpoint is safe to call again at any time.
+
+```json
+{
+  "statusCode": 429,
+  "message": "ThrottlerException: Too Many Requests"
+}
+```
+
+</Accordion>
+</AccordionGroup>
 
 ## Code Examples
 
-```javascript Node.js theme={null}
+<CodeGroup>
+```javascript Node.js
 import fetch from "node-fetch";
 
-const API_KEY = process.env.VTPE_API_KEY;
-const BASE_URL = "https://api.mizaniyapay.dz";
+const API_KEY = process.env.VTPE_API_SECRET;
+const BASE_URL = process.env.VTPE_BASE_URL;
 
 async function getPaymentStatus(reference) {
   const encoded = encodeURIComponent(reference);
@@ -444,12 +500,12 @@ switch (status.stage) {
 }
 ```
 
-```python Python theme={null}
+```python Python
 import os
 import httpx
 
-API_KEY = os.environ["VTPE_API_KEY"]
-BASE_URL = "https://api.mizaniyapay.dz"
+API_KEY = os.environ["VTPE_API_SECRET"]
+BASE_URL = os.environ["VTPE_BASE_URL"]
 
 def get_payment_status(reference: str) -> dict:
     from urllib.parse import quote
@@ -481,12 +537,14 @@ else:
     # Treat unknown stages as held
     print("Unknown stage:", status["stage"])
 ```
+</CodeGroup>
 
 ## Integration Notes
 
-> [!NOTE]
->
-> This endpoint is a safety net, not a replacement for webhooks. Keep handling `payment.success` and `payment.fail` as your primary signal.
+<Note>
+This endpoint is a safety net, not a replacement for webhooks. Keep handling `payment.success` and `payment.fail` as your primary signal.
+
+</Note>
 
 * **Branch on `stage` or `locked`, never on `payment.status`.** The internal status set may grow; `stage` is the contract.
 * **A single reference can have multiple payment attempts.** Mizaniya Pay always resolves them and returns the one that decides the outcome.

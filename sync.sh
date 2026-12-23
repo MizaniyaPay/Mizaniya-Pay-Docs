@@ -46,7 +46,7 @@ root = {
   "colors": {"primary": "#2f769d", "light": "#2f769d", "dark": "#2f769d"},
   "logo": {"light": "/logo/logomizaniya.png", "dark": "/logo/logomizaniya.png"},
   "favicon": "/favicon.svg",
-  "navigation": {"dropdowns": [{"dropdown": "Overview", "groups": [{"group": "Start", "pages": ["index"]}]}] + dropdowns},
+  "navigation": {"dropdowns": [{"dropdown": "Overview", "groups": [{"group": "Start", "pages": ["index", "base-urls"]}]}] + dropdowns},
 }
 json.dump(root, open(os.path.join(here, "docs.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 open(os.path.join(here, "docs.json"), "a").write("\n")

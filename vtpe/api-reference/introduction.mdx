@@ -1,5 +1,6 @@
 ---
 title: "Mizaniya Pay VTPE API: Reference Overview"
+sidebarTitle: "Overview"
 description: "Partner-hosted API conventions, request headers, response formats, and error structure for Mizaniya Pay VTPE integrations."
 ---
 
@@ -20,9 +21,9 @@ Every request that VTPE sends to your endpoints includes the following headers.
 All responses must be valid JSON.
 
 * **Product Information API** (`GET /{reference}`): Return a JSON object containing the payment details for the requested reference. See [Get Payment](/vtpe/api-reference/payments/get-payment) for the full schema.
-* **Webhook handler** (`POST /webhooks/vtpe`): Return HTTP 200 with the following JSON body to acknowledge receipt:
+* **Webhook handler** (`POST` to your Webhook URL): Return HTTP 200 with the following JSON body to acknowledge receipt:
 
-```json theme={null}
+```json
 {
   "success": true
 }
@@ -32,7 +33,7 @@ All responses must be valid JSON.
 
 When your endpoint returns an error, use this JSON structure:
 
-```json theme={null}
+```json
 {
   "error": "CODE",
   "errorMessage": "Human readable description"
@@ -50,4 +51,6 @@ When your endpoint returns an error, use this JSON structure:
 Your integration must expose these two endpoints:
 
 * [**Product Information API**](/vtpe/api-reference/payments/get-payment) — `GET {API_URL}/{reference}`: Returns payment details for a given reference.
-* [**Webhook Handler**](/vtpe/api-reference/webhooks/events) — `POST {API_URL}/webhooks/vtpe`: Receives payment lifecycle events from VTPE.
+* [**Webhook Handler**](/vtpe/api-reference/webhooks/events) — `POST` to your Webhook URL: Receives payment lifecycle events from VTPE.
+
+`{API_URL}` and the Webhook URL are hosted by you. For the endpoints that **you** call on our side, see [Base URLs and keys](/base-urls).

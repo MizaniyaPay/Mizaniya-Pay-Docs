@@ -1,5 +1,6 @@
 ---
 title: "Mizaniya Pay VTPE: Payment Integration API for Partners"
+sidebarTitle: "Introduction"
 description: "Mizaniya Pay VTPE is a Virtual Terminal Payment Engine that partners integrate with by building a Product Information API endpoint and a webhook receiver for payment events."
 ---
 
@@ -14,44 +15,51 @@ When a customer initiates a payment on the VTPE platform, the flow works as foll
 3. VTPE processes the payment through its platform.
 4. VTPE sends webhook events to your Webhook Endpoint as the payment state changes.
 
-This inverted architecture means you host the Product Information API while VTPE hosts the payment processing and webhook delivery infrastructure.
+This means you host the Product Information API while VTPE hosts the payment processing and webhook delivery infrastructure.
 
-> [card] [Quickstart](/vtpe/quickstart)
->
-> Implement your first VTPE integration step by step in minutes.
-
-> [card] [Integration Overview](/vtpe/concepts/integration-overview)
->
-> Learn how the Product Information API and webhooks work together.
-
-> [card] [Product Information API](/vtpe/api-reference/payments/get-payment)
->
-> Explore the GET endpoint schema and response formats.
-
-> [card] [Webhook Events](/vtpe/concepts/webhooks)
->
-> Understand payment event types and how to handle them securely.
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/vtpe/quickstart">
+    Implement your first VTPE integration step by step in minutes.
+  </Card>
+  <Card title="Integration Overview" icon="diagram-project" href="/vtpe/concepts/integration-overview">
+    Learn how the Product Information API and webhooks work together.
+  </Card>
+  <Card title="Product Information API" icon="code" href="/vtpe/api-reference/payments/get-payment">
+    Explore the GET endpoint schema and response formats.
+  </Card>
+  <Card title="Webhook Events" icon="bell" href="/vtpe/concepts/webhooks">
+    Understand payment event types and how to handle them securely.
+  </Card>
+</CardGroup>
 
 ## Onboarding Steps
 
-Get integrated with Mizaniya Pay VTPE by completing these four onboarding steps.
+Get integrated with Mizaniya Pay VTPE by completing these steps.
 
-**1. Create a Partner Account**
+<Steps>
+<Step title="Create a Partner Account">
 
 Register at the [Partner Portal](https://partner.mizaniyapay.dz/) to get access to the VTPE platform. Once your account is approved, you will receive your API Secret and HMAC Secret.
 
-**2. Receive API credentials from Mizaniya Pay**
+</Step>
+<Step title="Receive API credentials from Mizaniya Pay">
 
 After account approval, you receive an API Secret for authentication and an HMAC Secret for webhook signature verification.
 
-**3. Configure your integration**
+</Step>
+<Step title="Configure your integration">
 
 Provide your API URL and Webhook URL to Mizaniya Pay. The API URL is the endpoint VTPE calls to retrieve payment details. The Webhook URL is the endpoint that receives payment events.
 
-**4. Implement the Product Information API endpoint**
+</Step>
+<Step title="Implement the Product Information API endpoint">
 
 Build a `GET` endpoint at `{API_URL}/{reference}` that returns payment information, including `total_amount`, `currency`, and optional `amount_detail` and `details` arrays.
 
-**5. Implement the webhook handler and verify signatures**
+</Step>
+<Step title="Implement the webhook handler and verify signatures">
 
 Build a `POST` endpoint at your Webhook URL that parses the event envelope, handles relevant payment events, and verifies the HMAC signature on every request.
+
+</Step>
+</Steps>

@@ -21,55 +21,70 @@ This page documents all notable changes to the VTPE Integration API. Breaking ch
 
 New endpoints for managing payment amounts on static QR codes.
 
-> [accordion] Static QR Code API
->
-> * `POST {api_base_url}/set-qr-config` — attach one or more DZD amounts to a static QR code
-> * `POST {api_base_url}/un-set-qr-config` — remove amount configuration from a static QR code
-> * Supports permanent, time-limited (`expiresAt`), and single-use (`singleUse: true`) configurations
-> * Multi-amount mode: customer selects from a list; single-amount mode: skips selection step
-> * Authentication via `x-api-key` header; QR code token retrieved from Partner Platform
-> * Error codes: `AUTH401_UNAUTHORIZED_ACCESS`, `QR_CODE404_NOT_FOUND`, `QR_CODE400_CANNOT_BE_MODIFIED`, `QR_CODE400_INVALID_STATUS`, `VALIDATION400`
+<AccordionGroup>
+<Accordion title="Static QR Code API">
+
+* `POST {VTPE_BASE_URL}/set-qr-config` — attach one or more DZD amounts to a static QR code
+* `POST {VTPE_BASE_URL}/un-set-qr-config` — remove amount configuration from a static QR code
+* Supports permanent, time-limited (`expiresAt`), and single-use (`singleUse: true`) configurations
+* Multi-amount mode: customer selects from a list; single-amount mode: skips selection step
+* Authentication via `x-api-key` header; QR code token retrieved from the Partner Portal
+* Error codes: `AUTH401_UNAUTHORIZED_ACCESS`, `QR_CODE404_NOT_FOUND`, `QR_CODE400_CANNOT_BE_MODIFIED`, `QR_CODE400_INVALID_STATUS`, `VALIDATION400`
+
+</Accordion>
+</AccordionGroup>
 
 ## 2026-06-01 — Payment Status API v1
 
 New read-only endpoint for reconciling payment state without relying solely on webhooks.
 
-> [accordion] Payment Status API
->
-> * `GET /partner/payments/v1/{reference}/status` — query lock and payment state for a reference
-> * Authentication via `x-api-key` header
-> * Response includes `stage` (enum: `locked`, `paid`, `released`, `refunded`, `not_found`), `locked`, `paid`, `lockReleaseTime`, `paymentId`, `channel`, `currency`, `amount`, and nested `payment` object
-> * `payment.webhookDelivery` field reports delivery state of the confirmation webhook
-> * Rate limit: 60 requests per minute
-> * Error codes: `PARTNER_API401_UNAUTHORIZED`, `PARTNER_API403_MERCHANT_INACTIVE`, `VALIDATION400`
-> * Intended as a safety net when webhooks are not received; webhooks remain the primary signal
+<AccordionGroup>
+<Accordion title="Payment Status API">
+
+* `GET /partner/payments/v1/{reference}/status` — query lock and payment state for a reference
+* Authentication via `x-api-key` header
+* Response includes `stage` (enum: `locked`, `paid`, `released`, `refunded`, `not_found`), `locked`, `paid`, `lockReleaseTime`, `paymentId`, `channel`, `currency`, `amount`, and nested `payment` object
+* `payment.webhookDelivery` field reports delivery state of the confirmation webhook
+* Rate limit: 60 requests per minute
+* Error codes: `PARTNER_API401_UNAUTHORIZED`, `PARTNER_API403_MERCHANT_INACTIVE`, `VALIDATION400`
+* Intended as a safety net when webhooks are not received; webhooks remain the primary signal
+
+</Accordion>
+</AccordionGroup>
 
 ## 2026-05-01 — v1.0.0
 
 **Initial release of the VTPE Integration API.**
 
-> [accordion] Product Information API
->
-> * `GET {API_URL}/{reference}` endpoint specification published
-> * Response schema: `reference`, `total_amount`, `amount_detail`, `currency`, `details`
-> * Multilingual label support: `label_ar`, `label_en`, `label_fr` on amount and detail items
-> * Error codes defined: `NOT_FOUND`, `ALREADY_PAID`, `SERVICE_UNAVAILABLE`
+<AccordionGroup>
+<Accordion title="Product Information API">
 
-> [accordion] Webhook Events
->
-> * `payment.initialized` event: fires when a payment session is created
-> * `payment.success` event: fires on confirmed payment; includes `channel` (AGENCY, DELIVERY, MARKETPLACE), `paidAt`, and `paymentId`
-> * `payment.fail` event: fires on failed or cancelled payment; includes `reference` and `paymentId`
-> * Common envelope: `{ "event": "string", "data": {} }`
+* `GET {API_URL}/{reference}` endpoint specification published
+* Response schema: `reference`, `total_amount`, `amount_detail`, `currency`, `details`
+* Multilingual label support: `label_ar`, `label_en`, `label_fr` on amount and detail items
+* Error codes defined: `NOT_FOUND`, `ALREADY_PAID`, `SERVICE_UNAVAILABLE`
 
-> [accordion] Authentication
->
-> * Bearer API Secret via `Authorization` header on all requests
-> * `X-Timestamp` header for replay attack prevention
-> * HMAC-SHA256 webhook signature via `X-Signature` header
-> * Signing input: `payload + timestamp` using your HMAC Secret
+</Accordion>
+<Accordion title="Webhook Events">
 
-> [accordion] Configuration
->
-> * Partners provide two URLs: API URL and Webhook URL
-> * Webhook acknowledgement: HTTP 200 with `{ "success": true }`
+* `payment.initialized` event: fires when a payment session is created
+* `payment.success` event: fires on confirmed payment; includes `channel` (AGENCY, DELIVERY, MARKETPLACE), `paidAt`, and `paymentId`
+* `payment.fail` event: fires on failed or cancelled payment; includes `reference` and `paymentId`
+* Common envelope: `{ "event": "string", "data": {} }`
+
+</Accordion>
+<Accordion title="Authentication">
+
+* Bearer API Secret via `Authorization` header on all requests
+* `X-Timestamp` header for replay attack prevention
+* HMAC-SHA256 webhook signature via `X-Signature` header
+* Signing input: `payload + timestamp` using your HMAC Secret
+
+</Accordion>
+<Accordion title="Configuration">
+
+* Partners provide two URLs: API URL and Webhook URL
+* Webhook acknowledgement: HTTP 200 with `{ "success": true }`
+
+</Accordion>
+</AccordionGroup>

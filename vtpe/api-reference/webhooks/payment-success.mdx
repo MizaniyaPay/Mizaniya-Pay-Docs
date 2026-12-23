@@ -1,5 +1,6 @@
 ---
 title: "payment.success: Payment Confirmed Event Schema"
+sidebarTitle: "payment.success"
 description: "Reference for the payment.success webhook event, including event data, channel values, payload example, and idempotent handler implementations."
 ---
 
@@ -7,37 +8,53 @@ The `payment.success` event is sent when a payment is successfully confirmed. Th
 
 ## Event Data
 
-**event** `string` *required*
+<ResponseField name="event" type="string" required>
 
 Always `payment.success`.
 
-**data.reference** `string` *required*
+</ResponseField>
+
+<ResponseField name="data.reference" type="string" required>
 
 The payment reference from your system.
 
-**data.paymentId** `string` *required*
+</ResponseField>
+
+<ResponseField name="data.paymentId" type="string" required>
 
 The unique VTPE payment identifier.
 
-**data.amount** `number` *required*
+</ResponseField>
+
+<ResponseField name="data.amount" type="number" required>
 
 The confirmed payment amount.
 
-**data.currency** `string` *required*
+</ResponseField>
+
+<ResponseField name="data.currency" type="string" required>
 
 The currency code.
 
-**data.paidAt** `string` *required*
+</ResponseField>
+
+<ResponseField name="data.paidAt" type="string" required>
 
 The payment confirmation timestamp in ISO 8601 format.
 
-**data.channel** `string` *required*
+</ResponseField>
+
+<ResponseField name="data.channel" type="string" required>
 
 The payment channel. One of: AGENCY, DELIVERY, MARKETPLACE.
 
-**data.transfers** `array`
+</ResponseField>
+
+<ResponseField name="data.transfers" type="array">
 
 Your transfers to connected accounts on this payment, in DZD. Empty when there are none. Each item has `destination`, `type`, `value` (as sent), `amount` (what the connected account receives) and `status` (`pending`, `settled` or `failed`, as it stands when this event is sent).
+
+</ResponseField>
 
 ## Channel Values
 
@@ -49,7 +66,7 @@ Your transfers to connected accounts on this payment, in DZD. Empty when there a
 
 ## Payload Example
 
-```json theme={null}
+```json
 {
   "event": "payment.success",
   "data": {
@@ -68,7 +85,8 @@ Your transfers to connected accounts on this payment, in DZD. Empty when there a
 
 ## Handling This Event
 
-```javascript Node.js theme={null}
+<CodeGroup>
+```javascript Node.js
 if (event === "payment.success") {
   // Check idempotency
   const alreadyProcessed = await db.getPaymentByPaymentId(data.paymentId);
@@ -85,7 +103,7 @@ if (event === "payment.success") {
 }
 ```
 
-```python Python theme={null}
+```python Python
 if event == "payment.success":
     # Check idempotency
     if db.get_payment_by_payment_id(data["paymentId"]):
@@ -98,7 +116,9 @@ if event == "payment.success":
         channel=data["channel"]
     )
 ```
+</CodeGroup>
 
-> [!WARNING]
->
-> Always check idempotency using `paymentId` before fulfilling an order. VTPE may retry delivery, and duplicate fulfillment can lead to inconsistent state.
+<Warning>
+Always check idempotency using `paymentId` before fulfilling an order. VTPE may retry delivery, and duplicate fulfillment can lead to inconsistent state.
+
+</Warning>

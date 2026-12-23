@@ -1,5 +1,6 @@
 ---
 title: "VTPE Payment Lifecycle and State Transitions"
+sidebarTitle: "Payment lifecycle"
 description: "Understand the three VTPE payment events: initialized, success, and fail. Learn what data each event carries and the recommended actions for your system."
 ---
 
@@ -9,7 +10,7 @@ VTPE notifies your system about payment state changes through webhook events. Un
 
 A VTPE payment follows a simple state model:
 
-```text theme={null}
+```text
 initialized -> success
           -> fail
 ```
@@ -48,9 +49,10 @@ The `payment.success` event includes a `channel` field that indicates which fulf
 | `DELIVERY` | Payment handled through a delivery partner |
 | `MARKETPLACE` | Payment handled through a marketplace partner |
 
-> [!NOTE]
->
-> Use `paymentId` as an idempotency key when processing webhooks. VTPE may retry webhook delivery, so handle duplicate events safely to avoid double fulfillment.
+<Note>
+Use `paymentId` as an idempotency key when processing webhooks. VTPE may retry webhook delivery, so handle duplicate events safely to avoid double fulfillment.
+
+</Note>
 
 ## When Webhooks Do Not Arrive
 

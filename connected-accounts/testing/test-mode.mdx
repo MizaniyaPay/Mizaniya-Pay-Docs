@@ -3,7 +3,7 @@ title: "Test mode"
 description: "Integrate safely with a pk_test key. No email is sent and no one reviews the account."
 ---
 
-With a `pk_test_…` key, everything behaves like live (responses, onboarding steps, statuses, webhooks), but:
+Test and live use the same [base URL](/base-urls); the key decides the mode. With a `pk_test_…` key, everything behaves like live (responses, onboarding steps, statuses, webhooks), but:
 
 - only [test values](/connected-accounts/testing/test-values) are accepted, one per outcome;
 - no email is sent, and the code is always `000000`;

@@ -36,7 +36,7 @@ Send the `mizaniyaId` of the existing account: it starts with `55` for a connect
 
 <RequestExample>
 ```bash By Mizaniya ID
-curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/onboarding/link-existing-account" \
+curl -X POST "$ACCOUNTS_BASE_URL/connected-accounts/onboarding/link-existing-account" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -48,7 +48,7 @@ curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/onboarding/
 ```
 
 ```bash By connected account
-curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/onboarding/link-existing-account" \
+curl -X POST "$ACCOUNTS_BASE_URL/connected-accounts/onboarding/link-existing-account" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

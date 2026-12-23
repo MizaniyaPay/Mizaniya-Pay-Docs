@@ -18,7 +18,7 @@ description: "Emails the receipt of a successful payment to an address you provi
 
 <RequestExample>
 ```bash cURL
-curl -X POST "https://pg-api.mizaniyapay.dz/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14/receipt/email" \
+curl -X POST "$GATEWAY_BASE_URL/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14/receipt/email" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "email": "client@example.dz" }'

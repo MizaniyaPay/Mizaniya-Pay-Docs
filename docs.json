@@ -20,7 +20,8 @@
           {
             "group": "Start",
             "pages": [
-              "index"
+              "index",
+              "base-urls"
             ]
           }
         ]
