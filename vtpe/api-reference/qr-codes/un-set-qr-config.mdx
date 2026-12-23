@@ -1,5 +1,6 @@
 ---
 title: "POST /un-set-qr-config: Clear QR Code Amount Configuration"
+sidebarTitle: "Clear amounts"
 description: "Remove the current amount configuration from a static Mizaniya Pay QR code so it no longer presents pre-configured amounts."
 ---
 
@@ -7,25 +8,30 @@ Use the `/un-set-qr-config` endpoint to remove any existing amount configuration
 
 ## Request
 
-**Endpoint**\
-`POST {api_base_url}/un-set-qr-config`
+```http
+POST {VTPE_BASE_URL}/un-set-qr-config
+```
 
-**Headers**
+### Headers
 
 | Header | Value |
 | - | - |
-| Content-Type | `application/json` |
-| x-api-key | `<your_api_key>` |
+| `Content-Type` | `application/json` |
+| `x-api-key` | Your global API key |
+
+The base URL is the **API URL** in the Partner Portal, and the key is the **global API key** next to it. See [Base URLs and keys](/base-urls#vtpe-which-key-to-use).
 
 ### Body parameters
 
-**token** `string` *required*
+<ParamField body="token" type="string" required>
 
-QR code identifier retrieved from the Mizaniya Partner Platform.
+QR code identifier retrieved from the Partner Portal.
+
+</ParamField>
 
 ### Example request body
 
-```json theme={null}
+```json
 {
   "token": "8f2c1a52-9be4-4d0e-b1a7-3f65c02a9e11"
 }
@@ -33,23 +39,24 @@ QR code identifier retrieved from the Mizaniya Partner Platform.
 
 ## Code examples
 
-```bash cURL theme={null}
-curl -X POST "{api_base_url}/un-set-qr-config" \
+<CodeGroup>
+```bash cURL
+curl -X POST "$VTPE_BASE_URL/un-set-qr-config" \
   -H "Content-Type: application/json" \
-  -H "x-api-key: <your_api_key>" \
+  -H "x-api-key: $GLOBAL_API_KEY" \
   -d '{
     "token": "8f2c1a52-9be4-4d0e-b1a7-3f65c02a9e11"
   }'
 ```
 
-```js JavaScript (Node.js) theme={null}
-const url = `${apiBaseUrl}/un-set-qr-config`;
+```javascript Node.js
+const url = `${process.env.VTPE_BASE_URL}/un-set-qr-config`;
 
 fetch(url, {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
-    "x-api-key": apiKey,
+    "x-api-key": process.env.GLOBAL_API_KEY,
   },
   body: JSON.stringify({
     token: "8f2c1a52-9be4-4d0e-b1a7-3f65c02a9e11",
@@ -67,13 +74,14 @@ fetch(url, {
   .catch((err) => console.error(err));
 ```
 
-```python Python theme={null}
+```python Python
+import os
 import requests
 
-url = f"{api_base_url}/un-set-qr-config"
+url = f"{os.environ['VTPE_BASE_URL']}/un-set-qr-config"
 headers = {
     "Content-Type": "application/json",
-    "x-api-key": api_key,
+    "x-api-key": os.environ["GLOBAL_API_KEY"],
 }
 payload = {
     "token": "8f2c1a52-9be4-4d0e-b1a7-3f65c02a9e11",
@@ -86,6 +94,7 @@ if response.status_code == 204:
 else:
     print(f"Error {response.status_code}: {response.json()}")
 ```
+</CodeGroup>
 
 ## Responses
 
@@ -97,7 +106,7 @@ The configuration was removed successfully. The response body is empty.
 
 Returned when the request body fails validation.
 
-```json theme={null}
+```json
 {
   "statusCode": 400,
   "message": [
@@ -112,7 +121,7 @@ Returned when the request body fails validation.
 
 Returned when the `x-api-key` header is missing or invalid.
 
-```json theme={null}
+```json
 {
   "statusCode": 401,
   "message": "Unauthorized",
@@ -125,7 +134,7 @@ Returned when the `x-api-key` header is missing or invalid.
 
 Returned when no QR code exists for the supplied token.
 
-```json theme={null}
+```json
 {
   "statusCode": 404,
   "message": "QR code not found",
@@ -137,6 +146,7 @@ Returned when no QR code exists for the supplied token.
 }
 ```
 
-> [!TIP]
->
-> After un-setting, the QR code no longer presents any pre-configured amounts to customers. You can call `/set-qr-config` at any time to add a new configuration.
+<Tip>
+After un-setting, the QR code no longer presents any pre-configured amounts to customers. You can call `/set-qr-config` at any time to add a new configuration.
+
+</Tip>

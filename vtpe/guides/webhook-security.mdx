@@ -1,5 +1,6 @@
 ---
 title: "Verify VTPE Webhook Signatures with HMAC-SHA256"
+sidebarTitle: "Verify signatures"
 description: "Learn how to verify VTPE webhook X-Signature headers using HMAC-SHA256 over the raw payload concatenated with the X-Timestamp value."
 ---
 
@@ -9,14 +10,14 @@ Mizaniya Pay VTPE sends webhooks with an `X-Signature` header so you can verify 
 
 VTPE signs every webhook using HMAC-SHA256 with your HMAC Secret. The message input is the raw request body concatenated directly with the `X-Timestamp` header value (no delimiter or separator). The resulting digest is plain hex and placed in the `X-Signature` header with no prefix.
 
-```text theme={null}
+```text
 Signature = HMAC-SHA256(rawBody + timestamp, HMAC_SECRET)
 Header:    X-Signature: <hex digest>
 ```
 
 For example, if the raw body is `{"event":"payment.success","data":{"reference":"ORD-123"}}` and `X-Timestamp` is `1718000000`, the signed message is exactly:
 
-```text theme={null}
+```text
 {"event":"payment.success","data":{"reference":"ORD-123"}}1718000000
 ```
 
@@ -24,33 +25,43 @@ For example, if the raw body is `{"event":"payment.success","data":{"reference":
 
 Use raw request bytes (before any JSON parsing) when computing the signature. Polling or re-serializing the payload will change whitespace and break verification.
 
-**1. Read the raw body before JSON parsing**
+<Steps>
+<Step title="Read the raw body before JSON parsing">
 
 Capture the exact bytes VTPE sent. In Express, use `express.raw()`. In Flask, use `request.get_data()`.
 
-**2. Read the X-Timestamp header**
+</Step>
+<Step title="Read the X-Timestamp header">
 
 Capture the exact `X-Timestamp` string value from the incoming request headers.
 
-**3. Read the X-Signature header**
+</Step>
+<Step title="Read the X-Signature header">
 
 Capture the exact `X-Signature` hex string sent by VTPE.
 
-**4. Compute the expected signature**
+</Step>
+<Step title="Compute the expected signature">
 
 Calculate `HMAC-SHA256(rawBody + timestamp, HMAC_SECRET)` and encode the result as a lowercase hex string.
 
-**5. Compare signatures in constant time**
+</Step>
+<Step title="Compare signatures in constant time">
 
 Use a timing-safe comparison function (for example, `crypto.timingSafeEqual` in Node.js or `hmac.compare_digest` in Python).
 
-**6. Return HTTP 200 on success, 400 on failure**
+</Step>
+<Step title="Return HTTP 200 on success, 400 on failure">
 
 If the signatures match, parse the body and respond with `200` and `{"success": true}`. If they do not match, respond with `400`.
 
+</Step>
+</Steps>
+
 ## Code Examples
 
-```javascript Node.js theme={null}
+<CodeGroup>
+```javascript Node.js
 import crypto from "crypto";
 import express from "express";
 
@@ -84,7 +95,7 @@ app.post("/webhooks/vtpe", (req, res) => {
 });
 ```
 
-```python Python theme={null}
+```python Python
 import hmac
 import hashlib
 import os
@@ -111,11 +122,14 @@ def handle_webhook():
     # handle event...
     return jsonify({"success": True}), 200
 ```
+</CodeGroup>
 
-> [!WARNING]
->
-> Always read the raw body before JSON parsing or body re-serialization. Re-encoding a parsed object may change field order or whitespace and cause the computed signature to differ from `X-Signature`, even for otherwise valid requests.
+<Warning>
+Always read the raw body before JSON parsing or body re-serialization. Re-encoding a parsed object may change field order or whitespace and cause the computed signature to differ from `X-Signature`, even for otherwise valid requests.
 
-> [!TIP]
->
-> After verifying the signature, also validate that `X-Timestamp` is within plus or minus five minutes of your server's current time. Rejecting old timestamps prevents replay attacks where an attacker resends a captured webhook request.
+</Warning>
+
+<Tip>
+After verifying the signature, also validate that `X-Timestamp` is within plus or minus five minutes of your server's current time. Rejecting old timestamps prevents replay attacks where an attacker resends a captured webhook request.
+
+</Tip>

@@ -1,0 +1,122 @@
+---
+title: "static_qr.payment.success: Static QR Payment Event Schema"
+sidebarTitle: "static_qr.payment.success"
+description: "Reference for the static_qr.payment.success webhook event, sent when a customer pays on one of your static QR codes, including event data, a payload example, and handler implementations."
+---
+
+The `static_qr.payment.success` event is sent when a customer pays on one of your static QR codes and the payment has no reference. Payments with a reference send [payment.success](/vtpe/api-reference/webhooks/payment-success) instead, so one payment never sends both.
+
+Every merchant with a Webhook URL receives this event. There is nothing to turn on.
+
+## Event Data
+
+<ResponseField name="event" type="string" required>
+
+Always `static_qr.payment.success`.
+
+</ResponseField>
+
+<ResponseField name="data.paymentId" type="string" required>
+
+The unique VTPE payment identifier. Use it for idempotency.
+
+</ResponseField>
+
+<ResponseField name="data.orderId" type="string" required>
+
+The order identifier of the payment.
+
+</ResponseField>
+
+<ResponseField name="data.qrToken" type="string" required>
+
+The token of the static QR code that was paid.
+
+</ResponseField>
+
+<ResponseField name="data.amount" type="number" required>
+
+The confirmed payment amount.
+
+</ResponseField>
+
+<ResponseField name="data.currency" type="string" required>
+
+The currency code.
+
+</ResponseField>
+
+<ResponseField name="data.paidAt" type="string" required>
+
+The payment confirmation timestamp in ISO 8601 format.
+
+</ResponseField>
+
+<ResponseField name="data.createdAt" type="string" required>
+
+When the customer started the payment, before paying, in ISO 8601 format.
+
+</ResponseField>
+
+## Payload Example
+
+```json
+{
+  "event": "static_qr.payment.success",
+  "data": {
+    "paymentId": "123e4567-e89b-12d3-a456-426614174000",
+    "orderId": "order_123456",
+    "qrToken": "abc123def456",
+    "amount": 1000,
+    "currency": "DZD",
+    "paidAt": "2026-12-23T10:30:00.000Z",
+    "createdAt": "2026-12-23T10:28:00.000Z"
+  }
+}
+```
+
+## Handling This Event
+
+<CodeGroup>
+```javascript Node.js
+if (event === "static_qr.payment.success") {
+  // Check idempotency
+  const alreadyProcessed = await db.getPaymentByPaymentId(data.paymentId);
+  if (!alreadyProcessed) {
+    await db.recordStaticQrPayment({
+      paymentId: data.paymentId,
+      orderId: data.orderId,
+      qrToken: data.qrToken,
+      amount: data.amount,
+      paidAt: data.paidAt
+    });
+  }
+
+  return res.status(200).json({ success: true });
+}
+```
+
+```python Python
+if event == "static_qr.payment.success":
+    # Check idempotency
+    if not db.get_payment_by_payment_id(data["paymentId"]):
+        db.record_static_qr_payment(
+            payment_id=data["paymentId"],
+            order_id=data["orderId"],
+            qr_token=data["qrToken"],
+            amount=data["amount"],
+            paid_at=data["paidAt"]
+        )
+
+    return jsonify({"success": True}), 200
+```
+</CodeGroup>
+
+## Retries
+
+If your endpoint does not answer with a 2xx status, VTPE sends the event again after about 1, 2, 4 and 8 minutes. If it still fails, VTPE tries again once a night for up to 4 nights, then stops. The payment itself is not affected.
+
+<Warning>
+Verify the signature before trusting the payload, and check `paymentId` before recording a payment: the same event can be delivered more than once.
+
+</Warning>

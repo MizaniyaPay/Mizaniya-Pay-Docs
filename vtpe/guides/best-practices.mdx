@@ -1,5 +1,6 @@
 ---
 title: "Production Best Practices for VTPE Integrations"
+sidebarTitle: "Best practices"
 description: "Secure secrets, validate timestamps, process webhooks idempotently, log safely, handle retries asynchronously, and monitor your VTPE integration in production."
 ---
 
@@ -41,9 +42,10 @@ Return HTTP 200 immediately after validation, then process the event asynchronou
 * An async queue lets you retry failed jobs on your own schedule while still acknowledging the webhook promptly.
 * This pattern also helps you recover gracefully from temporary downstream outages.
 
-> [!TIP]
->
-> Use a queue-based async worker (for example, Bull in Node.js, Celery in Python, or a cloud function with a pub/sub trigger) to separate webhook acknowledgment from business logic.
+<Tip>
+Use a queue-based async worker (for example, Bull in Node.js, Celery in Python, or a cloud function with a pub/sub trigger) to separate webhook acknowledgment from business logic.
+
+</Tip>
 
 ## Error Monitoring
 
@@ -63,9 +65,10 @@ Webhook delivery can fail. When it does, you may be holding a locked product wit
 
 Branch on `stage` or `locked` when you receive the response. Never branch on `payment.status`. The rate limit is 60 requests per minute; do not poll in a tight loop.
 
-> [!NOTE]
->
-> The Payment Status API is a safety net, not a replacement for webhooks. Keep handling `payment.success` and `payment.fail` as your primary signal.
+<Note>
+The Payment Status API is a safety net, not a replacement for webhooks. Keep handling `payment.success` and `payment.fail` as your primary signal.
+
+</Note>
 
 ## Production Deployment Checklist
 

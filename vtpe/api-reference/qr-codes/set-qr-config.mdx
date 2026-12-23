@@ -1,5 +1,6 @@
 ---
 title: "POST /set-qr-config: Attach Amount Configuration to QR Code"
+sidebarTitle: "Set amounts"
 description: "Attach one or more DZD payment amounts to a static Mizaniya Pay QR code, with optional expiry and single-use settings."
 ---
 
@@ -7,41 +8,52 @@ Use the `/set-qr-config` endpoint to associate one or more Algerian Dinar (DZD) 
 
 ## Request
 
-**Method:** `POST`\
-**URL:** `{api_base_url}/set-qr-config`\
-**Headers:**
+```http
+POST {VTPE_BASE_URL}/set-qr-config
+```
+
+### Headers
 
 | Header | Value |
 | - | - |
 | `Content-Type` | `application/json` |
-| `x-api-key` | `<your_api_key>` |
+| `x-api-key` | Your global API key |
 
-Your `api_base_url` and API key are both retrieved from the Mizaniya Partner Platform.
+The base URL is the **API URL** in the Partner Portal, and the key is the **global API key** next to it. See [Base URLs and keys](/base-urls#vtpe-which-key-to-use).
 
 ### Body parameters
 
-**token** `string` *required*
+<ParamField body="token" type="string" required>
 
-The QR code identifier retrieved from the Partner Platform.
+The QR code identifier retrieved from the Partner Portal.
 
-**amounts** `number[]` *required*
+</ParamField>
+
+<ParamField body="amounts" type="number[]" required>
 
 An array of DZD amounts. Supply a single amount to skip the customer selection step. Must contain at least one positive number.
 
-**expiresAt** `string | null`
+</ParamField>
+
+<ParamField body="expiresAt" type="string | null">
 
 An ISO 8601 timestamp indicating when the configuration expires. Pass `null` or omit for a permanent configuration.
 
-**singleUse** `boolean` *required*
+</ParamField>
+
+<ParamField body="singleUse" type="boolean" required>
 
 When `true`, the configuration is automatically cleared after the first successful payment.
 
+</ParamField>
+
 ## Code examples
 
-```bash cURL theme={null}
-curl -X POST "{api_base_url}/set-qr-config" \
+<CodeGroup>
+```bash cURL
+curl -X POST "$VTPE_BASE_URL/set-qr-config" \
   -H "Content-Type: application/json" \
-  -H "x-api-key: <your_api_key>" \
+  -H "x-api-key: $GLOBAL_API_KEY" \
   -d '{
     "token": "8f2c1a52-9be4-4d0e-b1a7-3f65c02a9e11",
     "amounts": [1000, 2000, 3000],
@@ -50,12 +62,12 @@ curl -X POST "{api_base_url}/set-qr-config" \
   }'
 ```
 
-```javascript Node.js theme={null}
-const response = await fetch(`${apiBaseUrl}/set-qr-config`, {
+```javascript Node.js
+const response = await fetch(`${process.env.VTPE_BASE_URL}/set-qr-config`, {
   method: 'POST',
   headers: {
     'Content-Type': 'application/json',
-    'x-api-key': apiKey,
+    'x-api-key': process.env.GLOBAL_API_KEY,
   },
   body: JSON.stringify({
     token: '8f2c1a52-9be4-4d0e-b1a7-3f65c02a9e11',
@@ -69,13 +81,14 @@ const data = await response.json();
 console.log(data);
 ```
 
-```python Python theme={null}
+```python Python
+import os
 import requests
 
-url = f"{api_base_url}/set-qr-config"
+url = f"{os.environ['VTPE_BASE_URL']}/set-qr-config"
 headers = {
     "Content-Type": "application/json",
-    "x-api-key": api_key,
+    "x-api-key": os.environ["GLOBAL_API_KEY"],
 }
 payload = {
     "token": "8f2c1a52-9be4-4d0e-b1a7-3f65c02a9e11",
@@ -88,12 +101,13 @@ response = requests.post(url, headers=headers, json=payload)
 print(response.status_code)
 print(response.json())
 ```
+</CodeGroup>
 
 ## Responses
 
 ### 200 — Success
 
-```json theme={null}
+```json
 {
   "statusCode": 200,
   "message": "QR configuration set successfully"
@@ -102,7 +116,7 @@ print(response.json())
 
 ### 400 — Bad Request
 
-```json theme={null}
+```json
 {
   "statusCode": 400,
   "message": [
@@ -117,7 +131,7 @@ print(response.json())
 
 ### 401 — Unauthorized
 
-```json theme={null}
+```json
 {
   "statusCode": 401,
   "message": "Unauthorized",
@@ -128,7 +142,7 @@ print(response.json())
 
 ### 404 — QR Code Not Found
 
-```json theme={null}
+```json
 {
   "statusCode": 404,
   "message": "QR code not found",
@@ -140,6 +154,7 @@ print(response.json())
 }
 ```
 
-> [!NOTE]
->
-> Always branch your error handling on the `errorCode` field, not the `message` string. Message wording may change between API versions.
+<Note>
+Always branch your error handling on the `errorCode` field, not the `message` string. Message wording may change between API versions.
+
+</Note>

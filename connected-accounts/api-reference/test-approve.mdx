@@ -21,7 +21,7 @@ Test key only. Simulates the Mizaniya Pay review on a **test** account connected
 
 <RequestExample>
 ```bash cURL
-curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/test/5500000007/approve" \
+curl -X POST "$ACCOUNTS_BASE_URL/connected-accounts/test/5500000007/approve" \
   -H "x-api-key: $MIZANIYA_TEST_API_KEY"
 ```
 </RequestExample>

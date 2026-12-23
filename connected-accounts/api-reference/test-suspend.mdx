@@ -26,7 +26,7 @@ Test key only. Simulates the Mizaniya Pay review on a **test** account connected
 
 <RequestExample>
 ```bash cURL
-curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/test/5500000007/suspend" \
+curl -X POST "$ACCOUNTS_BASE_URL/connected-accounts/test/5500000007/suspend" \
   -H "x-api-key: $MIZANIYA_TEST_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "reason": "The commercial register is unreadable" }'

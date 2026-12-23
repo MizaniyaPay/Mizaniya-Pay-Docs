@@ -1,5 +1,6 @@
 ---
 title: "payment.initialized: Payment Session Created Event"
+sidebarTitle: "payment.initialized"
 description: "Reference for the payment.initialized webhook event, including event data fields, payload example, and handler implementations in JavaScript and Python."
 ---
 
@@ -7,29 +8,39 @@ The `payment.initialized` event is sent when VTPE creates a payment session for 
 
 ## Event Data
 
-**event** `string` *required*
+<ResponseField name="event" type="string" required>
 
 Always `payment.initialized`.
 
-**data.reference** `string` *required*
+</ResponseField>
+
+<ResponseField name="data.reference" type="string" required>
 
 The payment reference from your system.
 
-**data.amount** `number` *required*
+</ResponseField>
+
+<ResponseField name="data.amount" type="number" required>
 
 The payment amount.
 
-**data.currency** `string` *required*
+</ResponseField>
+
+<ResponseField name="data.currency" type="string" required>
 
 The currency code.
 
-**data.paymentId** `string` *required*
+</ResponseField>
+
+<ResponseField name="data.paymentId" type="string" required>
 
 The unique VTPE payment identifier.
 
+</ResponseField>
+
 ## Payload Example
 
-```json theme={null}
+```json
 {
   "event": "payment.initialized",
   "data": {
@@ -43,7 +54,8 @@ The unique VTPE payment identifier.
 
 ## Handling This Event
 
-```javascript Node.js theme={null}
+<CodeGroup>
+```javascript Node.js
 app.post("/webhooks/vtpe", (req, res) => {
   // Signature verification omitted for brevity — see Webhook Security guide
   const { event, data } = req.body;
@@ -63,7 +75,7 @@ app.post("/webhooks/vtpe", (req, res) => {
 });
 ```
 
-```python Python theme={null}
+```python Python
 @app.route("/webhooks/vtpe", methods=["POST"])
 def handle_webhook():
     # Signature verification omitted for brevity — see Webhook Security guide
@@ -82,7 +94,9 @@ def handle_webhook():
 
     return jsonify({"success": True}), 200
 ```
+</CodeGroup>
 
-> [!NOTE]
->
-> Do not fulfill the order when receiving this event. Wait for `payment.success` before completing the transaction.
+<Note>
+Do not fulfill the order when receiving this event. Wait for `payment.success` before completing the transaction.
+
+</Note>

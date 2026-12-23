@@ -7,7 +7,7 @@ description: "Register your first payment and receive the result in five steps."
 
 <Steps>
   <Step title="Base URL">
-    `https://pg-api.mizaniyapay.dz`. Every path starts with `/api/v1`.
+    Copy `{GATEWAY_BASE_URL}` from the [Partner Portal](https://partner.mizaniyapay.dz/). Every path starts with `/api/v1`. Test and live use the same URL.
   </Step>
   <Step title="Create an API key">
     In your merchant dashboard. Use `pk_test_…` for test and `pk_live_…` for live. A new key must be approved first.
@@ -21,7 +21,7 @@ description: "Register your first payment and receive the result in five steps."
 
 <CodeGroup>
 ```bash cURL
-curl -X POST "https://pg-api.mizaniyapay.dz/api/v1/payments" \
+curl -X POST "$GATEWAY_BASE_URL/api/v1/payments" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -36,7 +36,7 @@ curl -X POST "https://pg-api.mizaniyapay.dz/api/v1/payments" \
 ```
 
 ```javascript Node.js
-const res = await fetch('https://pg-api.mizaniyapay.dz/api/v1/payments', {
+const res = await fetch(`${process.env.GATEWAY_BASE_URL}/api/v1/payments`, {
   method: 'POST',
   headers: {
     'x-api-key': process.env.MIZANIYA_API_KEY,

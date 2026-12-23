@@ -4,9 +4,17 @@ api: "POST /api/v1/qr/dynamic"
 description: "Creates a fixed-amount QR code and returns it as a PNG image."
 ---
 
+## Endpoint
+
+```http
+POST {VTPE_BASE_URL}/api/v1/qr/dynamic
+```
+
+`{VTPE_BASE_URL}` is the **API URL** in the Partner Portal. See [Base URLs and keys](/base-urls).
+
 ## Headers
 
-Send the four headers from [Authentication](/dynamic-qr/authentication), with `Content-Type: application/json`.
+Send the headers from [Authentication](/dynamic-qr/authentication), with `Content-Type: application/json`.
 
 ## Body
 
@@ -50,7 +58,7 @@ BODY='{"reference":"ORDER-2026-0001","amount":1500,"expires_in":900000,"metadata
 TS=$(date +%s)
 SIG=$(printf '%s%s' "$BODY" "$TS" | openssl dgst -sha256 -hmac "$HMAC_SECRET" -hex | sed 's/^.* //')
 
-curl -X POST "$BASE_URL/api/v1/qr/dynamic" \
+curl -X POST "$VTPE_BASE_URL/api/v1/qr/dynamic" \
   -H "Authorization: Bearer $API_KEY" \
   -H "X-Signature: $SIG" \
   -H "X-Timestamp: $TS" \
@@ -85,7 +93,7 @@ Every successful call creates a new QR code. **Retrying a request creates anothe
 const crypto = require('crypto');
 const fs = require('fs');
 
-const { BASE_URL, API_KEY, HMAC_SECRET, QR_KEY } = process.env;
+const { VTPE_BASE_URL, API_KEY, HMAC_SECRET, QR_KEY } = process.env;
 
 async function createDynamicQr() {
   const rawBody = JSON.stringify({
@@ -100,7 +108,7 @@ async function createDynamicQr() {
     .update(rawBody + timestamp)
     .digest('hex');
 
-  const res = await fetch(`${BASE_URL}/api/v1/qr/dynamic`, {
+  const res = await fetch(`${VTPE_BASE_URL}/api/v1/qr/dynamic`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

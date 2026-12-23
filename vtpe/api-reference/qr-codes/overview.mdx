@@ -1,17 +1,19 @@
 ---
 title: "Static QR Code API: Amount Configuration"
+sidebarTitle: "Overview"
 description: "Attach and clear DZD payment amounts on static QR codes for the Mizaniya Pay platform using two REST endpoints."
 ---
 
 The Static QR Code Amount Configuration API lets integration partners control which payment amounts a customer sees after scanning a static QR code on the Mizaniya Pay platform. All amounts are in Algerian Dinars (DZD). You can attach a list of preset amounts to a QR code, make it expire at a specific time, and optionally clear the configuration after the first successful payment. Two simple POST endpoints manage the lifecycle of these configurations.
 
-> [card] [Attach configuration](/vtpe/api-reference/qr-codes/set-qr-config)
->
-> Set amounts, expiration, and single-use behavior on a QR code.
-
-> [card] [Remove configuration](/vtpe/api-reference/qr-codes/un-set-qr-config)
->
-> Clear the entire configuration from a QR code.
+<CardGroup cols={2}>
+  <Card title="Attach configuration" icon="plus" href="/vtpe/api-reference/qr-codes/set-qr-config">
+    Set amounts, expiration, and single-use behavior on a QR code.
+  </Card>
+  <Card title="Remove configuration" icon="trash" href="/vtpe/api-reference/qr-codes/un-set-qr-config">
+    Clear the entire configuration from a QR code.
+  </Card>
+</CardGroup>
 
 ## How it works
 
@@ -36,34 +38,36 @@ Calling `/set-qr-config` again for the same QR code token **replaces** the previ
 
 | Method | Endpoint | Purpose |
 | - | - | - |
-| `POST` | `{api_base_url}/set-qr-config` | Attach or replace a QR code amount configuration |
-| `POST` | `{api_base_url}/un-set-qr-config` | Remove the configuration from a QR code |
+| `POST` | `{VTPE_BASE_URL}/set-qr-config` | Attach or replace a QR code amount configuration |
+| `POST` | `{VTPE_BASE_URL}/un-set-qr-config` | Remove the configuration from a QR code |
 
 Both endpoints expect JSON request bodies and require the same authentication header.
 
 ## Prerequisites
 
-Before making API calls, retrieve the following values from the Mizaniya Partner Platform.
+Before making API calls, copy these values from the [Partner Portal](https://partner.mizaniyapay.dz/).
 
-* `api_base_url`: the root URL for all API requests in your environment
-* `api_key`: used in the `x-api-key` request header
+* `{VTPE_BASE_URL}`: the **API URL** on the **Configuration** page
+* The global API key, next to the API URL: sent in the `x-api-key` header. It is not the API Secret you use for the rest of VTPE. See [Base URLs and keys](/base-urls#vtpe-which-key-to-use)
 * `token`: the unique identifier of the static QR code you want to configure
 
-> [!NOTE]
->
-> Store your API key securely. Do not commit it to source control or expose it in client-side code.
+<Note>
+Store your API key securely. Do not commit it to source control or expose it in client-side code.
+
+</Note>
 
 ## Authentication
 
 Every request must include the `x-api-key` header. A missing or invalid key returns `401 Unauthorized` with a structured error body.
 
-```text theme={null}
-x-api-key: <your_api_key>
+```text
+x-api-key: YOUR_GLOBAL_API_KEY
 ```
 
-> [!WARNING]
->
-> If you receive a `401` response, verify that the header name is exactly `x-api-key` and the value matches the key shown in the Partner Platform.
+<Warning>
+If you receive a `401` response, verify that the header name is exactly `x-api-key` and the value matches the global API key shown in the Partner Portal.
+
+</Warning>
 
 ## Response model overview
 

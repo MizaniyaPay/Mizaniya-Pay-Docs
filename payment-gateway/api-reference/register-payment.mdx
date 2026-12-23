@@ -58,7 +58,7 @@ description: "Creates a payment and returns the hosted checkout link."
 
 <RequestExample>
 ```bash cURL
-curl -X POST "https://pg-api.mizaniyapay.dz/api/v1/payments" \
+curl -X POST "$GATEWAY_BASE_URL/api/v1/payments" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
