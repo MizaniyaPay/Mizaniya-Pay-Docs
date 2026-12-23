@@ -12,10 +12,24 @@
     "dark": "/logo/logomizaniya.png"
   },
   "favicon": "/favicon.svg",
+  "navbar": {
+    "links": [
+      {
+        "label": "Contact",
+        "href": "mailto:contact@mizaniyapay.com"
+      }
+    ],
+    "primary": {
+      "type": "button",
+      "label": "Partner Portal",
+      "href": "https://partner.mizaniyapay.dz/"
+    }
+  },
   "navigation": {
     "dropdowns": [
       {
         "dropdown": "Overview",
+        "icon": "house",
         "groups": [
           {
             "group": "Start",
@@ -27,9 +41,10 @@
       },
       {
         "dropdown": "Payment Gateway",
+        "icon": "credit-card",
         "groups": [
           {
-            "group": "Documentation · Getting Started",
+            "group": "Getting Started",
             "pages": [
               "payment-gateway/index",
               "payment-gateway/quickstart",
@@ -38,7 +53,7 @@
             ]
           },
           {
-            "group": "Documentation · Core Concepts",
+            "group": "Core Concepts",
             "pages": [
               "payment-gateway/concepts/payment-flow",
               "payment-gateway/concepts/payment-statuses",
@@ -47,7 +62,7 @@
             ]
           },
           {
-            "group": "Documentation · Webhooks",
+            "group": "Webhooks",
             "pages": [
               "payment-gateway/webhooks/overview",
               "payment-gateway/webhooks/verify-signature",
@@ -55,28 +70,28 @@
             ]
           },
           {
-            "group": "Documentation · Testing",
+            "group": "Testing",
             "pages": [
               "payment-gateway/testing/test-mode",
               "payment-gateway/testing/test-cards-and-otp"
             ]
           },
           {
-            "group": "API Reference · Payments",
+            "group": "API · Payments",
             "pages": [
               "payment-gateway/api-reference/register-payment",
               "payment-gateway/api-reference/get-payment"
             ]
           },
           {
-            "group": "API Reference · Receipts",
+            "group": "API · Receipts",
             "pages": [
               "payment-gateway/api-reference/download-receipt",
               "payment-gateway/api-reference/email-receipt"
             ]
           },
           {
-            "group": "Errors · Error Codes",
+            "group": "Errors",
             "pages": [
               "payment-gateway/errors/api-errors",
               "payment-gateway/errors/payment-failure-codes"
@@ -86,9 +101,10 @@
       },
       {
         "dropdown": "VTPE",
+        "icon": "store",
         "groups": [
           {
-            "group": "Documentation · Getting Started",
+            "group": "Getting Started",
             "pages": [
               "vtpe/index",
               "vtpe/quickstart",
@@ -96,7 +112,7 @@
             ]
           },
           {
-            "group": "Documentation · Core Concepts",
+            "group": "Core Concepts",
             "pages": [
               "vtpe/concepts/integration-overview",
               "vtpe/concepts/payment-lifecycle",
@@ -106,7 +122,7 @@
             ]
           },
           {
-            "group": "Documentation · Guides",
+            "group": "Guides",
             "pages": [
               "vtpe/guides/configuration",
               "vtpe/guides/webhook-security",
@@ -115,32 +131,32 @@
             ]
           },
           {
-            "group": "Documentation · Resources",
+            "group": "Resources",
             "pages": [
               "vtpe/changelog",
               "vtpe/contact"
             ]
           },
           {
-            "group": "API Reference · Overview",
+            "group": "API · Overview",
             "pages": [
               "vtpe/api-reference/introduction"
             ]
           },
           {
-            "group": "API Reference · Product Information",
+            "group": "API · Product Information",
             "pages": [
               "vtpe/api-reference/payments/get-payment"
             ]
           },
           {
-            "group": "API Reference · Payment Status",
+            "group": "API · Payment Status",
             "pages": [
               "vtpe/api-reference/payments/payment-status"
             ]
           },
           {
-            "group": "API Reference · Webhook events",
+            "group": "API · Webhook events",
             "pages": [
               "vtpe/api-reference/webhooks/events",
               "vtpe/api-reference/webhooks/payment-initialized",
@@ -149,7 +165,7 @@
             ]
           },
           {
-            "group": "API Reference · Static QR codes",
+            "group": "API · Static QR codes",
             "pages": [
               "vtpe/api-reference/qr-codes/overview",
               "vtpe/api-reference/qr-codes/set-qr-config",
@@ -160,22 +176,23 @@
       },
       {
         "dropdown": "Dynamic QR",
+        "icon": "qrcode",
         "groups": [
           {
-            "group": "Documentation · Getting Started",
+            "group": "Getting Started",
             "pages": [
               "dynamic-qr/index",
               "dynamic-qr/authentication"
             ]
           },
           {
-            "group": "API Reference · Dynamic QR codes",
+            "group": "API · Dynamic QR codes",
             "pages": [
               "dynamic-qr/api-reference/create-dynamic-qr"
             ]
           },
           {
-            "group": "Errors · Error Codes",
+            "group": "Errors",
             "pages": [
               "dynamic-qr/errors/api-errors"
             ]
@@ -184,9 +201,10 @@
       },
       {
         "dropdown": "Connected Accounts",
+        "icon": "users",
         "groups": [
           {
-            "group": "Documentation · Getting Started",
+            "group": "Getting Started",
             "pages": [
               "connected-accounts/index",
               "connected-accounts/quickstart",
@@ -195,7 +213,7 @@
             ]
           },
           {
-            "group": "Documentation · Core Concepts",
+            "group": "Core Concepts",
             "pages": [
               "connected-accounts/concepts/onboarding-flow",
               "connected-accounts/concepts/statuses",
@@ -204,7 +222,7 @@
             ]
           },
           {
-            "group": "Documentation · Webhooks",
+            "group": "Webhooks",
             "pages": [
               "connected-accounts/webhooks/overview",
               "connected-accounts/webhooks/verify-signature",
@@ -212,21 +230,21 @@
             ]
           },
           {
-            "group": "Documentation · Testing",
+            "group": "Testing",
             "pages": [
               "connected-accounts/testing/test-mode",
               "connected-accounts/testing/test-values"
             ]
           },
           {
-            "group": "API Reference · Onboarding",
+            "group": "API · Onboarding",
             "pages": [
               "connected-accounts/api-reference/create-account",
               "connected-accounts/api-reference/link-account"
             ]
           },
           {
-            "group": "API Reference · Test helpers",
+            "group": "API · Test helpers",
             "pages": [
               "connected-accounts/api-reference/test-approve",
               "connected-accounts/api-reference/test-reject",
@@ -235,7 +253,7 @@
             ]
           },
           {
-            "group": "Errors · Error Codes",
+            "group": "Errors",
             "pages": [
               "connected-accounts/errors/api-errors"
             ]
