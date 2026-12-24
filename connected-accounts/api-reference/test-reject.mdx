@@ -34,7 +34,7 @@ curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/test/5500000007/reject"
 </RequestExample>
 
 <ResponseExample>
-```json 200 OK
+```json 200
 {
   "statusCode": 200,
   "message": "Test connected account rejected successfully",
@@ -46,13 +46,253 @@ curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/test/5500000007/reject"
   }
 }
 ```
+
+```json 400
+{
+  "message": ["id must be a 10-digit string"],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+```json 401
+{
+  "statusCode": 401,
+  "message": "The API key is missing or invalid",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY401_INVALID",
+  "timestamp": "2026-12-24T10:00:00.000Z"
+}
+```
+
+```json 403
+{
+  "statusCode": 403,
+  "message": "The API key is not active (status: suspended)",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY403_NOT_ACTIVE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "status": "suspended",
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+```json 404
+{
+  "statusCode": 404,
+  "message": "No connected account 5500000007 is connected to this merchant",
+  "errorCode": "CONNECTED_ACCOUNT404_NOT_FOUND",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "id": "5500000007"
+  }
+}
+```
+
+```json 409
+{
+  "statusCode": 409,
+  "message": "A connected account in status approved cannot be rejected",
+  "errorCode": "CONNECTED_ACCOUNT409_INVALID_TRANSITION",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "action": "rejected",
+    "status": "approved",
+    "allowedFrom": ["pending_approval"]
+  }
+}
+```
+
+```json 500
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
 </ResponseExample>
 
 ## Errors
 
-| HTTP | errorCode | Cause |
-|---|---|---|
-| 400 | | The id is not 10 digits, or `reason` is missing. |
-| 403 | `CONNECTED_ACCOUNT403_TEST_ONLY` | Called with a live key. |
-| 404 | `CONNECTED_ACCOUNT404_NOT_FOUND` | No test account with this id is connected to you. |
-| 409 | `CONNECTED_ACCOUNT409_INVALID_TRANSITION` | The account isn't `pending_approval` (e.g. `approved`), see `details.allowedFrom`. |
+Open an error to see why it happens, what to do and the full response. Branch on `errorCode`, never on `message`.
+
+<AccordionGroup>
+<Accordion title="400 · Invalid id" description="No errorCode">
+
+`id` is not 10 digits.
+
+**What to do:** Send the `mizaniyaId` of the account.
+
+```json
+{
+  "message": ["id must be a 10-digit string"],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+</Accordion>
+<Accordion title="400 · Missing reason" description="No errorCode">
+
+`reason` is missing, empty or over 500 characters.
+
+**What to do:** Send a `reason`.
+
+```json
+{
+  "message": [
+    "reason must be shorter than or equal to 500 characters",
+    "reason should not be empty",
+    "reason must be a string"
+  ],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+</Accordion>
+<Accordion title="401 · Invalid API key" description="PAYMENT_GATEWAY_API_KEY401_INVALID">
+
+The key is missing, malformed or unknown.
+
+**What to do:** Check the `x-api-key` header.
+
+```json
+{
+  "statusCode": 401,
+  "message": "The API key is missing or invalid",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY401_INVALID",
+  "timestamp": "2026-12-24T10:00:00.000Z"
+}
+```
+
+</Accordion>
+<Accordion title="403 · Key not active" description="PAYMENT_GATEWAY_API_KEY403_NOT_ACTIVE">
+
+The key is pending, inactive or suspended. See `details.status`.
+
+**What to do:** Use an active key, or wait for approval.
+
+```json
+{
+  "statusCode": 403,
+  "message": "The API key is not active (status: suspended)",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY403_NOT_ACTIVE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "status": "suspended",
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="403 · Key revoked" description="PAYMENT_GATEWAY_API_KEY403_REVOKED">
+
+The key was rejected and will never work.
+
+**What to do:** Create a new key.
+
+```json
+{
+  "statusCode": 403,
+  "message": "The API key has been revoked",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY403_REVOKED",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="403 · Merchant inactive" description="PAYMENT_GATEWAY_API_KEY403_MERCHANT_INACTIVE">
+
+Your merchant account is not active.
+
+**What to do:** Contact Mizaniya Pay.
+
+```json
+{
+  "statusCode": 403,
+  "message": "The merchant account is not active",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY403_MERCHANT_INACTIVE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "merchantId": "b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+    "merchantStatus": "suspended"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="403 · Live key used" description="CONNECTED_ACCOUNT403_TEST_ONLY">
+
+This endpoint only works with a test key.
+
+**What to do:** Use your `pk_test_…` key.
+
+```json
+{
+  "statusCode": 403,
+  "message": "Test helpers only work with a test API key",
+  "errorCode": "CONNECTED_ACCOUNT403_TEST_ONLY",
+  "timestamp": "2026-12-24T10:00:00.000Z"
+}
+```
+
+</Accordion>
+<Accordion title="404 · Account not found" description="CONNECTED_ACCOUNT404_NOT_FOUND">
+
+No test account with this id is connected to you.
+
+**What to do:** Check the id.
+
+```json
+{
+  "statusCode": 404,
+  "message": "No connected account 5500000007 is connected to this merchant",
+  "errorCode": "CONNECTED_ACCOUNT404_NOT_FOUND",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "id": "5500000007"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="409 · Wrong status" description="CONNECTED_ACCOUNT409_INVALID_TRANSITION">
+
+The account must be `pending_approval`. See `details.status`.
+
+**What to do:** Bring the account to a status in `details.allowedFrom` first.
+
+```json
+{
+  "statusCode": 409,
+  "message": "A connected account in status approved cannot be rejected",
+  "errorCode": "CONNECTED_ACCOUNT409_INVALID_TRANSITION",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "action": "rejected",
+    "status": "approved",
+    "allowedFrom": ["pending_approval"]
+  }
+}
+```
+
+</Accordion>
+<Accordion title="500 · Unexpected error" description="No errorCode">
+
+Something failed on our side.
+
+**What to do:** Retry later.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+</Accordion>
+</AccordionGroup>

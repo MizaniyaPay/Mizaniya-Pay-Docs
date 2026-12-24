@@ -76,10 +76,75 @@ The body must be the exact string that was signed. Do not let the client re-seri
 ## Response
 
 <ResponseExample>
-```http 201 Created
+```http 201
 Content-Type: image/png
 
 <binary PNG data>
+```
+
+```json 400
+{
+  "statusCode": 400,
+  "message": "Dto validation error",
+  "errorCode": "VALIDATION400",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "errors": [
+      {
+        "field": "amount",
+        "errors": ["amount must be a positive number"]
+      },
+      {
+        "field": "expires_in",
+        "errors": ["expires_in must be an integer number"]
+      }
+    ]
+  }
+}
+```
+
+```json 401
+{
+  "statusCode": 401,
+  "message": "Invalid or missing credentials",
+  "errorCode": "DYNAMIC_QR401_UNAUTHORIZED",
+  "timestamp": "2026-12-24T10:00:00.000Z"
+}
+```
+
+```json 422
+{
+  "statusCode": 422,
+  "message": "Transfers are not accepted while payments settle outside the split engine",
+  "errorCode": "PAYMENT422_TRANSFERS_NOT_ALLOWED",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "merchantId": "b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+  }
+}
+```
+
+```json 429
+{
+  "statusCode": 429,
+  "message": "ThrottlerException: Too Many Requests"
+}
+```
+
+```json 500
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+```json 503
+{
+  "statusCode": 503,
+  "message": "Payments to this merchant are unavailable right now; your card was not charged",
+  "errorCode": "REGISTRY503_UNAVAILABLE",
+  "timestamp": "2026-12-24T10:00:00.000Z"
+}
 ```
 </ResponseExample>
 
@@ -139,27 +204,170 @@ createDynamicQr().catch(console.error);
 
 ## Errors
 
-Errors are JSON. Branch on `errorCode`.
+Open an error to see why it happens, what to do and the full response. Branch on `errorCode`, never on `message`.
 
-| HTTP | errorCode | Cause |
-|---|---|---|
-| 400 | `VALIDATION400` | A field is missing or malformed. |
-| 400 | `DYNAMIC_QR400_CREATION_FAILED` | The QR code could not be created. Retry later. |
-| 400 | `DYNAMIC_QR400_VTPE_INACTIVE` | The VTPE of this `qr-key` is not active. |
-| 401 | `DYNAMIC_QR401_UNAUTHORIZED` | Missing or malformed headers, unknown API key, invalid signature, or unknown or inactive `qr-key`. |
-| 403 | `PARTNER_API403_MERCHANT_INACTIVE` | Your merchant account is not active. |
-| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | The VTPE does not accept transfers. No QR code was created. |
-| 422 | `PAYMENT422_TRANSFERS_INVALID` | A transfer is malformed, a destination is repeated, or the transfers add up to more than `amount`. No QR code was created. |
-| 422 | `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not an approved connected account with an active connection to your merchant. No QR code was created. |
-| 429 | none | Rate limit exceeded. |
+<AccordionGroup>
+<Accordion title="400 · Invalid field" description="VALIDATION400">
 
-Error body:
+A field is missing or malformed.
+
+**What to do:** Fix the fields in `details.errors`.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Dto validation error",
+  "errorCode": "VALIDATION400",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "errors": [
+      {
+        "field": "amount",
+        "errors": ["amount must be a positive number"]
+      },
+      {
+        "field": "expires_in",
+        "errors": ["expires_in must be an integer number"]
+      }
+    ]
+  }
+}
+```
+
+</Accordion>
+<Accordion title="400 · QR code not created" description="DYNAMIC_QR400_CREATION_FAILED">
+
+The QR code could not be created.
+
+**What to do:** Retry later.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Failed to create dynamic QR code",
+  "errorCode": "DYNAMIC_QR400_CREATION_FAILED",
+  "timestamp": "2026-12-24T10:00:00.000Z"
+}
+```
+
+</Accordion>
+<Accordion title="401 · Invalid credentials" description="DYNAMIC_QR401_UNAUTHORIZED">
+
+A header is missing, or the API key, signature or `qr-key` is wrong. Also returned when the merchant or VTPE is not active.
+
+**What to do:** Check the four headers and [how you sign](/dynamic-qr/authentication).
 
 ```json
 {
   "statusCode": 401,
   "message": "Invalid or missing credentials",
   "errorCode": "DYNAMIC_QR401_UNAUTHORIZED",
-  "timestamp": "2026-09-24T10:22:00.000Z"
+  "timestamp": "2026-12-24T10:00:00.000Z"
 }
 ```
+
+</Accordion>
+<Accordion title="422 · Transfers not allowed" description="PAYMENT422_TRANSFERS_NOT_ALLOWED">
+
+Transfers are not available for this VTPE.
+
+**What to do:** Remove `transfers`, or contact Mizaniya Pay.
+
+```json
+{
+  "statusCode": 422,
+  "message": "Transfers are not accepted while payments settle outside the split engine",
+  "errorCode": "PAYMENT422_TRANSFERS_NOT_ALLOWED",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "merchantId": "b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="422 · Invalid transfers" description="PAYMENT422_TRANSFERS_INVALID">
+
+A value is not valid, a destination is repeated, or the total is more than `amount`.
+
+**What to do:** Read `details.reason`.
+
+```json
+{
+  "statusCode": 422,
+  "message": "The transfers are invalid",
+  "errorCode": "PAYMENT422_TRANSFERS_INVALID",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "reason": "the transfers add up to more than the amount",
+    "amount": 1500,
+    "transferred": 1600
+  }
+}
+```
+
+</Accordion>
+<Accordion title="422 · Invalid transfer destination" description="PAYMENT422_TRANSFER_DESTINATION_INVALID">
+
+A destination is not an approved account connected to your merchant.
+
+**What to do:** Check the account in `details.destination`.
+
+```json
+{
+  "statusCode": 422,
+  "message": "A transfer destination is not an approved connected account of this merchant",
+  "errorCode": "PAYMENT422_TRANSFER_DESTINATION_INVALID",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "destination": "5500000042"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="429 · Too many requests" description="No errorCode">
+
+You sent more than 30 requests in one minute.
+
+**What to do:** Wait for the number of seconds in the `Retry-After` header.
+
+```json
+{
+  "statusCode": 429,
+  "message": "ThrottlerException: Too Many Requests"
+}
+```
+
+</Accordion>
+<Accordion title="500 · Unexpected error" description="No errorCode">
+
+Something failed on our side.
+
+**What to do:** Retry later.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+</Accordion>
+<Accordion title="503 · Service unavailable" description="REGISTRY503_UNAVAILABLE">
+
+A service we need to check the transfers is down.
+
+**What to do:** Retry in a moment.
+
+```json
+{
+  "statusCode": 503,
+  "message": "Payments to this merchant are unavailable right now; your card was not charged",
+  "errorCode": "REGISTRY503_UNAVAILABLE",
+  "timestamp": "2026-12-24T10:00:00.000Z"
+}
+```
+
+</Accordion>
+</AccordionGroup>

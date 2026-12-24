@@ -19,19 +19,183 @@ curl "https://api-dev.mizaniyapay.dz/gateway/v1/payments/6c1d9a3e-2f0b-4a7e-9d51
 </RequestExample>
 
 <ResponseExample>
-```http 200 OK
+```http 200
 Content-Type: application/pdf
 Content-Disposition: attachment;
   filename="receipt-COMMANDE-2024-8756-fr.pdf"
 
 <PDF bytes>
 ```
+
+```json 400
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/123/receipt",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 400,
+  "message": "Validation failed (uuid is expected)",
+  "errorCode": "VALIDATION400_BAD_REQUEST"
+}
+```
+
+```json 404
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14/receipt",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 404,
+  "message": "Payment not found",
+  "errorCode": "PAYMENT_INSTANCE404_NOT_FOUND",
+  "details": {
+    "id": "6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14"
+  }
+}
+```
+
+```json 409
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14/receipt",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 409,
+  "message": "This payment has no receipt because it has not been paid",
+  "errorCode": "RECEIPT409_NOT_AVAILABLE",
+  "details": {
+    "paymentId": "6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+    "status": "created"
+  }
+}
+```
+
+```json 429
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14/receipt",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 429,
+  "message": "ThrottlerException: Too Many Requests",
+  "errorCode": "RATE429_LIMIT_EXCEEDED"
+}
+```
+
+```json 500
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14/receipt",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 500,
+  "message": "The receipt could not be generated",
+  "errorCode": "RECEIPT500_GENERATION_FAILED",
+  "details": {
+    "paymentId": "6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14"
+  }
+}
+```
 </ResponseExample>
 
 ## Errors
 
-| HTTP | errorCode | Cause |
-|---|---|---|
-| 404 | `PAYMENT_INSTANCE404_NOT_FOUND` | No payment with this id. |
-| 409 | `RECEIPT409_NOT_AVAILABLE` | Payment did not succeed. |
-| 500 | `RECEIPT500_GENERATION_FAILED` | The receipt could not be produced, retry later. |
+Open an error to see why it happens, what to do and the full response. Branch on `errorCode`, never on `message`.
+
+<AccordionGroup>
+<Accordion title="400 · Invalid payment id" description="VALIDATION400_BAD_REQUEST">
+
+`id` is not a UUID.
+
+**What to do:** Send the `data.id` you got when you registered the payment.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/123/receipt",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 400,
+  "message": "Validation failed (uuid is expected)",
+  "errorCode": "VALIDATION400_BAD_REQUEST"
+}
+```
+
+</Accordion>
+<Accordion title="404 · Payment not found" description="PAYMENT_INSTANCE404_NOT_FOUND">
+
+No payment with this `id`.
+
+**What to do:** Check the `id`, and that you are on the right environment.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14/receipt",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 404,
+  "message": "Payment not found",
+  "errorCode": "PAYMENT_INSTANCE404_NOT_FOUND",
+  "details": {
+    "id": "6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="409 · Payment not paid" description="RECEIPT409_NOT_AVAILABLE">
+
+Only a successful payment has a receipt. See `details.status`.
+
+**What to do:** Wait until the payment is `success`.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14/receipt",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 409,
+  "message": "This payment has no receipt because it has not been paid",
+  "errorCode": "RECEIPT409_NOT_AVAILABLE",
+  "details": {
+    "paymentId": "6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+    "status": "created"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="429 · Too many requests" description="RATE429_LIMIT_EXCEEDED">
+
+You sent more than 120 requests in one minute.
+
+**What to do:** Wait for the number of seconds in the `Retry-After` header.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14/receipt",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 429,
+  "message": "ThrottlerException: Too Many Requests",
+  "errorCode": "RATE429_LIMIT_EXCEEDED"
+}
+```
+
+</Accordion>
+<Accordion title="500 · Receipt not generated" description="RECEIPT500_GENERATION_FAILED">
+
+The PDF could not be produced.
+
+**What to do:** Retry later.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14/receipt",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 500,
+  "message": "The receipt could not be generated",
+  "errorCode": "RECEIPT500_GENERATION_FAILED",
+  "details": {
+    "paymentId": "6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14"
+  }
+}
+```
+
+</Accordion>
+</AccordionGroup>

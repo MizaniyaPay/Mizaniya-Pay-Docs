@@ -76,9 +76,10 @@ Responses follow one of several consistent envelope shapes. When handling errors
 | - | - | - |
 | `200` | `{ statusCode, message }` | Successful `/set-qr-config` call |
 | `204` | Empty body | Successful `/un-set-qr-config` call |
-| `400` | `{ statusCode, message, error }` or `{ statusCode, message[], error }` | Validation failure or malformed request |
+| `400` | `{ statusCode, message, errorCode, timestamp, details }` | A field is missing or malformed. See `details.errors` |
 | `401` | `{ statusCode, message, errorCode, timestamp }` | Missing or invalid `x-api-key` |
-| `4xx` | `{ statusCode, message, errorCode, timestamp, details }` | Business rule violation (e.g. QR code not found) |
+| `400`, `404` | `{ statusCode, message, errorCode, timestamp, details }` | The QR code was not found or cannot be changed |
+| `429`, `500` | `{ statusCode, message }` | Too many requests, or an unexpected error |
 
 ## Error code reference
 
@@ -86,6 +87,6 @@ Responses follow one of several consistent envelope shapes. When handling errors
 | - | - | - |
 | `AUTH401_UNAUTHORIZED_ACCESS` | `401` | The `x-api-key` header is missing or invalid |
 | `QR_CODE404_NOT_FOUND` | `404` | No QR code exists for the supplied token |
-| `QR_CODE400_CANNOT_BE_MODIFIED` | `400` | The QR code state does not allow configuration changes |
-| `QR_CODE400_INVALID_STATUS` | `400` | The QR code status is invalid for this operation (for example, disabled or revoked) |
-| `VALIDATION400` | `400` | Generic validation failure for a malformed request body |
+| `QR_CODE400_CANNOT_BE_MODIFIED` | `400` | The VTPE or merchant is not active, you have no active subscription, or it is not a Classic VTPE |
+| `QR_CODE400_INVALID_STATUS` | `400` | The QR code is not active (for example, suspended) |
+| `VALIDATION400` | `400` | A field is missing or malformed, or `expiresAt` is in the past |

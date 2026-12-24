@@ -374,52 +374,25 @@ No record of this reference under your account. Safe to release the product.
 </Tab>
 </Tabs>
 
-## Error Responses
+## Errors
 
-Errors carry a stable `errorCode` to branch on. The human-readable `message` may change. On any error, do not release the lock. Retry or fall back to your existing reconciliation process.
+On any error, do not release the lock. Retry, or use your own reconciliation process.
+
+Open an error to see why it happens, what to do and the full response. Branch on `errorCode`, never on `message`.
 
 <AccordionGroup>
-<Accordion title="401 — Missing or unrecognized API key">
+<Accordion title="400 · Invalid reference" description="VALIDATION400">
 
-The `x-api-key` header was absent, empty, sent more than once, or does not match any active key. Also returned when the merchant behind the key no longer exists.
+`reference` is over 255 characters.
 
-```json
-{
-  "statusCode": 401,
-  "message": "Invalid or missing api-key",
-  "errorCode": "PARTNER_API401_UNAUTHORIZED",
-  "timestamp": "2026-07-26T17:59:41.058Z"
-}
-```
-
-</Accordion>
-<Accordion title="403 — Merchant account is not active">
-
-The key is valid but the merchant account is not in an active state. Contact Mizaniya Pay support.
-
-```json
-{
-  "statusCode": 403,
-  "message": "Merchant account is not active",
-  "errorCode": "PARTNER_API403_MERCHANT_INACTIVE",
-  "timestamp": "2026-07-26T17:59:41.058Z",
-  "details": {
-    "merchantId": "9c1f8a52-1d3e-4b7a-9f10-2c4e6a8b0d11"
-  }
-}
-```
-
-</Accordion>
-<Accordion title="400 — Invalid reference">
-
-The reference failed validation. It must be a non-empty string of at most 255 characters.
+**What to do:** Send the reference you gave to VTPE.
 
 ```json
 {
   "statusCode": 400,
   "message": "Dto validation error",
   "errorCode": "VALIDATION400",
-  "timestamp": "2026-07-26T17:59:41.058Z",
+  "timestamp": "2026-12-24T10:00:00.000Z",
   "details": {
     "errors": [
       {
@@ -432,9 +405,46 @@ The reference failed validation. It must be a non-empty string of at most 255 ch
 ```
 
 </Accordion>
-<Accordion title="429 — Rate limit exceeded">
+<Accordion title="401 · Invalid API key" description="PARTNER_API401_UNAUTHORIZED">
 
-You exceeded 60 requests per minute. Back off and retry. This endpoint is safe to call again at any time.
+The key is missing, sent twice or unknown.
+
+**What to do:** Send your **API Secret** in `x-api-key`, not the global API key.
+
+```json
+{
+  "statusCode": 401,
+  "message": "Invalid or missing api-key",
+  "errorCode": "PARTNER_API401_UNAUTHORIZED",
+  "timestamp": "2026-12-24T10:00:00.000Z"
+}
+```
+
+</Accordion>
+<Accordion title="403 · Merchant inactive" description="PARTNER_API403_MERCHANT_INACTIVE">
+
+Your merchant account is not active.
+
+**What to do:** Contact Mizaniya Pay.
+
+```json
+{
+  "statusCode": 403,
+  "message": "Merchant account is not active",
+  "errorCode": "PARTNER_API403_MERCHANT_INACTIVE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "merchantId": "b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="429 · Too many requests" description="No errorCode">
+
+You sent more than 60 requests in one minute.
+
+**What to do:** Wait for the number of seconds in the `Retry-After` header.
 
 ```json
 {
@@ -444,7 +454,104 @@ You exceeded 60 requests per minute. Back off and retry. This endpoint is safe t
 ```
 
 </Accordion>
+<Accordion title="500 · Unexpected error" description="No errorCode">
+
+Something failed on our side.
+
+**What to do:** Retry later.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+</Accordion>
 </AccordionGroup>
+
+<ResponseExample>
+```json 200
+{
+  "message": "success",
+  "statusCode": 200,
+  "data": {
+    "reference": "YAL-000123",
+    "stage": "paid",
+    "locked": false,
+    "paid": true,
+    "lockReleaseTime": null,
+    "paymentId": "3d9f1e77-2b64-4c8a-9f0d-7a1e5c2b8f43",
+    "channel": "AGENCY",
+    "amount": 4500,
+    "currency": "DZD",
+    "payment": {
+      "paymentId": "3d9f1e77-2b64-4c8a-9f0d-7a1e5c2b8f43",
+      "status": "success",
+      "amount": 4500,
+      "currency": "DZD",
+      "paidAt": "2026-07-26T17:57:41.057Z",
+      "orderId": "SATIM-ORD-88213",
+      "webhookDelivery": "fail",
+      "createdAt": "2026-07-26T17:54:41.057Z",
+      "updatedAt": "2026-07-26T17:57:41.057Z"
+    }
+  }
+}
+```
+
+```json 400
+{
+  "statusCode": 400,
+  "message": "Dto validation error",
+  "errorCode": "VALIDATION400",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "errors": [
+      {
+        "field": "referenceId",
+        "errors": ["referenceId must be shorter than or equal to 255 characters"]
+      }
+    ]
+  }
+}
+```
+
+```json 401
+{
+  "statusCode": 401,
+  "message": "Invalid or missing api-key",
+  "errorCode": "PARTNER_API401_UNAUTHORIZED",
+  "timestamp": "2026-12-24T10:00:00.000Z"
+}
+```
+
+```json 403
+{
+  "statusCode": 403,
+  "message": "Merchant account is not active",
+  "errorCode": "PARTNER_API403_MERCHANT_INACTIVE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "merchantId": "b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+  }
+}
+```
+
+```json 429
+{
+  "statusCode": 429,
+  "message": "ThrottlerException: Too Many Requests"
+}
+```
+
+```json 500
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+</ResponseExample>
 
 <RequestExample>
 ```javascript Node.js

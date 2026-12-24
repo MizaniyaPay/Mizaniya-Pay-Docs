@@ -4,7 +4,7 @@ description: "HTTP errors and their errorCode. Branch on errorCode, never on mes
 ---
 
 <Warning>
-Branch on `errorCode`, never on `message`. Include the `requestId` when you contact support.
+Branch on `errorCode`, never on `message`.
 </Warning>
 
 ## Your API calls
@@ -12,7 +12,6 @@ Branch on `errorCode`, never on `message`. Include the `requestId` when you cont
 | HTTP | errorCode | Meaning |
 |---|---|---|
 | 400 | | Invalid body or parameter; `message` lists what's wrong. |
-| 400 | `CONNECTED_ACCOUNT400_LINK_TARGET_INVALID` | The `mizaniyaId` sent to `/link-existing-account` starts with neither `55` nor `00`. |
 | 400 | `CONNECTED_ACCOUNT400_INVALID_TEST_EMAIL` | Test key used with an email that isn't a test value. |
 | 400 | `CONNECTED_ACCOUNT400_INVALID_TEST_MIZANIYA_ID` | Test key used with an id that isn't a test value. |
 | 401 | `PAYMENT_GATEWAY_API_KEY401_INVALID` | Missing, malformed or unknown API key. |
@@ -20,6 +19,7 @@ Branch on `errorCode`, never on `message`. Include the `requestId` when you cont
 | 403 | `PAYMENT_GATEWAY_API_KEY403_REVOKED` | Key permanently rejected. |
 | 403 | `PAYMENT_GATEWAY_API_KEY403_MERCHANT_INACTIVE` | Merchant account not active. |
 | 403 | `CONNECTED_ACCOUNT403_TEST_ONLY` | Test helper called with a live key. |
+| 404 | `NOT_FOUND` | Unknown address. Check the path. |
 | 404 | `CONNECTED_ACCOUNT404_PARTICULAR_NOT_FOUND` | No Mizaniya Pay user has this `mizaniyaId`. |
 | 404 | `CONNECTED_ACCOUNT404_LINK_NOT_FOUND` | No connected account has this `mizaniyaId`. |
 | 404 | `CONNECTED_ACCOUNT404_NOT_FOUND` | No test account with this id is connected to you (test helpers). |
@@ -28,7 +28,11 @@ Branch on `errorCode`, never on `message`. Include the `requestId` when you cont
 | 409 | `CONNECTED_ACCOUNT409_NOT_ELIGIBLE` | The connected account is suspended or has no email. |
 | 409 | `CONNECTED_ACCOUNT409_ALREADY_CONNECTED` | This account is already connected to you. |
 | 409 | `CONNECTED_ACCOUNT409_CONNECTED_TO_OTHER_MERCHANT` | The account is already connected to another merchant (link an account, live only). |
+| 409 | `CONNECTED_ACCOUNT409_ONBOARDING_IN_PROGRESS` | Live only: a code was just sent for this account. Wait for `details.retryAfterSeconds`. |
 | 409 | `CONNECTED_ACCOUNT409_INVALID_TRANSITION` | Test helper called on an account in the wrong status. |
+| 500 | | Unexpected error, retry later. |
+
+Each endpoint page has an example of every error it can return.
 
 ## What your user may hit on the hosted page
 
@@ -52,8 +56,6 @@ You don't call these endpoints, but they explain why a user lands on your `failu
   "message": "A Mizaniya Pay account already uses these details",
   "errorCode": "CONNECTED_ACCOUNT409_DUPLICATE_FIELDS",
   "timestamp": "2026-11-26T10:00:00.000Z",
-  "path": "/connected-accounts/onboarding/onboard",
-  "requestId": "0b7f2c1a-7d3e-4f5a-9c2b-1e8d6a4f0b93",
   "details": { "duplicatedFields": ["email"] }
 }
 ```
