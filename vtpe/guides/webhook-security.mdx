@@ -23,7 +23,7 @@ For example, if the raw body is `{"event":"payment.success","data":{"reference":
 
 ## Verification Steps
 
-Use raw request bytes (before any JSON parsing) when computing the signature. Polling or re-serializing the payload will change whitespace and break verification.
+Use raw request bytes (before any JSON parsing) when computing the signature. Parsing or re-serializing the payload will change whitespace and break verification.
 
 <Steps>
 <Step title="Read the raw body before JSON parsing">

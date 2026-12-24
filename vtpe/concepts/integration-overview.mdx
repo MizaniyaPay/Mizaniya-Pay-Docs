@@ -10,8 +10,8 @@ VTPE is a payment orchestration platform that delegates payment information to y
 
 To integrate with VTPE, you must build and expose two endpoints:
 
-1. **Product Information API** VTPE calls your GET endpoint to retrieve payment details before initiating a payment session. You return the amount, currency, and optional details to present to the customer.
-2. **Webhook Endpoint** VTPE POSTs payment lifecycle events to your Webhook URL. You receive events such as `payment.initialized`, `payment.success`, and `payment.fail`, and update your order records accordingly.
+1. **Product Information API**: VTPE calls your GET endpoint to retrieve payment details before initiating a payment session. You return the amount, currency, and optional details to present to the customer.
+2. **Webhook Endpoint**: VTPE POSTs payment lifecycle events to your Webhook URL. You receive events such as `payment.initialized`, `payment.success`, and `payment.fail`, and update your order records accordingly.
 
 ## Configuration
 
