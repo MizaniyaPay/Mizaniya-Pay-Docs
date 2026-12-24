@@ -11,7 +11,7 @@ sequenceDiagram
     participant M as Mizaniya Pay
     participant P as Payer (browser)
     participant B as Bank / SATIM
-    S->>M: 1. POST /api/v1/payments
+    S->>M: 1. POST /gateway/v1/payments
     M-->>S: 2. 201 · id + checkoutUrl
     S->>P: 3. Redirect payer to checkoutUrl
     P->>M: 4. Card details
@@ -22,12 +22,12 @@ sequenceDiagram
     B-->>M: Result
     M->>S: 6. Webhook · payment.succeeded
     M->>P: Back to your site
-    S-->>M: 7. GET /payments/{id} (optional)
+    S-->>M: 7. GET /gateway/v1/payments/{id} (optional)
 ```
 
 <Steps>
   <Step title="Register">
-    Your server calls [`POST /api/v1/payments`](/payment-gateway/api-reference/register-payment) with the amount in centimes and your order reference.
+    Your server calls [`POST /gateway/v1/payments`](/payment-gateway/api-reference/register-payment) with the amount in centimes and your order reference.
   </Step>
   <Step title="Receive id and checkoutUrl">
     We answer `201` with the payment `id` and the hosted `checkoutUrl`.
@@ -39,7 +39,7 @@ sequenceDiagram
     The payer enters their card details on our page, then the OTP their bank sends by SMS.
   </Step>
   <Step title="Get the result">
-    A [signed webhook](/payment-gateway/webhooks/overview) hits your server. You can also call [`GET /payments/{id}`](/payment-gateway/api-reference/get-payment) for confirmation and a receipt.
+    A [signed webhook](/payment-gateway/webhooks/overview) hits your server. You can also call [`GET /gateway/v1/payments/{id}`](/payment-gateway/api-reference/get-payment) for confirmation and a receipt.
   </Step>
   <Step title="Fulfil">
     Ship the order when the status is `success`.

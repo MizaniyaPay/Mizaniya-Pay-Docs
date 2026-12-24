@@ -38,8 +38,8 @@ Calling `/set-qr-config` again for the same QR code token **replaces** the previ
 
 | Method | Endpoint | Purpose |
 | - | - | - |
-| `POST` | `{VTPE_BASE_URL}/set-qr-config` | Attach or replace a QR code amount configuration |
-| `POST` | `{VTPE_BASE_URL}/un-set-qr-config` | Remove the configuration from a QR code |
+| `POST` | `https://api-dev.mizaniyapay.dz/vtpe/v1/set-qr-config` | Attach or replace a QR code amount configuration |
+| `POST` | `https://api-dev.mizaniyapay.dz/vtpe/v1/un-set-qr-config` | Remove the configuration from a QR code |
 
 Both endpoints expect JSON request bodies and require the same authentication header.
 
@@ -47,8 +47,7 @@ Both endpoints expect JSON request bodies and require the same authentication he
 
 Before making API calls, copy these values from the [Partner Portal](https://partner.mizaniyapay.dz/).
 
-* `{VTPE_BASE_URL}`: the **API URL** on the **Configuration** page
-* The global API key, next to the API URL: sent in the `x-api-key` header. It is not the API Secret you use for the rest of VTPE. See [Base URLs and keys](/base-urls#vtpe-which-key-to-use)
+* The global API key, on the **Configuration** page under **Classic URLs & Keys**: sent in the `x-api-key` header. It is not the API Secret you use for the rest of VTPE. See [Base URL and keys](/base-urls#vtpe-which-key-to-use)
 * `token`: the unique identifier of the static QR code you want to configure
 
 <Note>

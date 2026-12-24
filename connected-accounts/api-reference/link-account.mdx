@@ -1,6 +1,6 @@
 ---
 title: "Link an account"
-api: "POST /connected-accounts/onboarding/link-existing-account"
+api: "POST /accounts/v1/onboarding/link-existing-account"
 description: "Starts the onboarding of a user who already has a Mizaniya Pay account or a connected account, and returns the hosted onboarding link."
 ---
 
@@ -38,7 +38,7 @@ Send the `mizaniyaId` of the existing account: it starts with `55` for a connect
 
 <RequestExample>
 ```bash By Mizaniya ID
-curl -X POST "$ACCOUNTS_BASE_URL/connected-accounts/onboarding/link-existing-account" \
+curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/onboarding/link-existing-account" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -50,7 +50,7 @@ curl -X POST "$ACCOUNTS_BASE_URL/connected-accounts/onboarding/link-existing-acc
 ```
 
 ```bash By connected account
-curl -X POST "$ACCOUNTS_BASE_URL/connected-accounts/onboarding/link-existing-account" \
+curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/onboarding/link-existing-account" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

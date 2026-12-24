@@ -24,8 +24,8 @@ New endpoints for managing payment amounts on static QR codes.
 <AccordionGroup>
 <Accordion title="Static QR Code API">
 
-* `POST {VTPE_BASE_URL}/set-qr-config` — attach one or more DZD amounts to a static QR code
-* `POST {VTPE_BASE_URL}/un-set-qr-config` — remove amount configuration from a static QR code
+* `POST https://api-dev.mizaniyapay.dz/vtpe/v1/set-qr-config` — attach one or more DZD amounts to a static QR code
+* `POST https://api-dev.mizaniyapay.dz/vtpe/v1/un-set-qr-config` — remove amount configuration from a static QR code
 * Supports permanent, time-limited (`expiresAt`), and single-use (`singleUse: true`) configurations
 * Multi-amount mode: customer selects from a list; single-amount mode: skips selection step
 * Authentication via `x-api-key` header; QR code token retrieved from the Partner Portal
@@ -41,7 +41,7 @@ New read-only endpoint for reconciling payment state without relying solely on w
 <AccordionGroup>
 <Accordion title="Payment Status API">
 
-* `GET /partner/payments/v1/{reference}/status` — query lock and payment state for a reference
+* `GET /vtpe/v1/payments/{reference}/status` — query lock and payment state for a reference
 * Authentication via `x-api-key` header
 * Response includes `stage` (enum: `locked`, `paid`, `released`, `refunded`, `not_found`), `locked`, `paid`, `lockReleaseTime`, `paymentId`, `channel`, `currency`, `amount`, and nested `payment` object
 * `payment.webhookDelivery` field reports delivery state of the confirmation webhook

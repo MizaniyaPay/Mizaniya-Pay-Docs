@@ -1,6 +1,6 @@
 ---
 title: "Create an account"
-api: "POST /connected-accounts/onboarding/onboard"
+api: "POST /accounts/v1/onboarding/onboard"
 description: "Starts the onboarding of a user who has no Mizaniya Pay account, and returns the hosted onboarding link."
 ---
 
@@ -38,7 +38,7 @@ description: "Starts the onboarding of a user who has no Mizaniya Pay account, a
 
 <RequestExample>
 ```bash cURL
-curl -X POST "$ACCOUNTS_BASE_URL/connected-accounts/onboarding/onboard" \
+curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/onboarding/onboard" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

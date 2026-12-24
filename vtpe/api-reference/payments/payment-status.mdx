@@ -1,5 +1,5 @@
 ---
-title: "Payment Status API: GET /partner/payments/v1/{reference}/status"
+title: "Payment Status API: GET /vtpe/v1/payments/{reference}/status"
 sidebarTitle: "Get payment status"
 description: "Query the current lock and payment state of a product reference. Use this to reconcile missing webhooks or check status before releasing a product."
 ---
@@ -9,10 +9,10 @@ The Payment Status API lets you query, at any time, whether Mizaniya Pay holds a
 ## Endpoint
 
 ```http
-GET {VTPE_BASE_URL}/partner/payments/v1/{reference}/status
+GET https://api-dev.mizaniyapay.dz/vtpe/v1/payments/{reference}/status
 ```
 
-`{VTPE_BASE_URL}` is the **API URL** in the Partner Portal. See [Base URLs and keys](/base-urls).
+See [Base URL and keys](/base-urls).
 
 ## Authentication
 
@@ -452,12 +452,12 @@ You exceeded 60 requests per minute. Back off and retry. This endpoint is safe t
 import fetch from "node-fetch";
 
 const API_KEY = process.env.VTPE_API_SECRET;
-const BASE_URL = process.env.VTPE_BASE_URL;
+const BASE_URL = "https://api-dev.mizaniyapay.dz";
 
 async function getPaymentStatus(reference) {
   const encoded = encodeURIComponent(reference);
   const res = await fetch(
-    `${BASE_URL}/partner/payments/v1/${encoded}/status`,
+    `${BASE_URL}/vtpe/v1/payments/${encoded}/status`,
     {
       method: "GET",
       headers: {
@@ -505,13 +505,13 @@ import os
 import httpx
 
 API_KEY = os.environ["VTPE_API_SECRET"]
-BASE_URL = os.environ["VTPE_BASE_URL"]
+BASE_URL = "https://api-dev.mizaniyapay.dz"
 
 def get_payment_status(reference: str) -> dict:
     from urllib.parse import quote
     encoded = quote(reference, safe="")
     response = httpx.get(
-        f"{BASE_URL}/partner/payments/v1/{encoded}/status",
+        f"{BASE_URL}/vtpe/v1/payments/{encoded}/status",
         headers={"x-api-key": API_KEY}
     )
 

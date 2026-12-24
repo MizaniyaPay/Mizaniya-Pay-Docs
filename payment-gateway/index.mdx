@@ -28,7 +28,7 @@ Mizaniya Pay lets you accept **CIB** and **Edahabia** card payments in **DZD**. 
 | Card schemes | CIB, Edahabia |
 | Currency | DZD |
 | Checkout languages | `ar`, `fr`, `en` |
-| Path prefix | `/api/v1` |
+| Path prefix | `/gateway/v1` |
 | Payment window | 15 minutes |
 | Request amounts | Centimes (dinars × 100) |
 
@@ -45,7 +45,7 @@ Mizaniya Pay lets you accept **CIB** and **Edahabia** card payments in **DZD**. 
     Card details and the OTP code from their bank, on our hosted page.
   </Step>
   <Step title="Get the result">
-    A signed webhook hits your server. You can also call `GET /payments/{id}`.
+    A signed webhook hits your server. You can also call `GET /gateway/v1/payments/{id}`.
   </Step>
   <Step title="Fulfil">
     Ship the order when the status is `success`.
