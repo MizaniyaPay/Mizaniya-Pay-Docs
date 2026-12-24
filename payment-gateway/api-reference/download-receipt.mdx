@@ -12,7 +12,7 @@ description: "PDF receipt of a successful payment, in the language chosen at reg
 
 <RequestExample>
 ```bash cURL
-curl "https://pg-api.mizaniyapay.dz/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14/receipt" \
+curl "$GATEWAY_BASE_URL/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14/receipt" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -o receipt.pdf
 ```

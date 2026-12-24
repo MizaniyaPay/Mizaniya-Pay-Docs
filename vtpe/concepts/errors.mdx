@@ -1,5 +1,6 @@
 ---
 title: "VTPE Product Information API Error Responses"
+sidebarTitle: "Errors you return"
 description: "Your Product Information API must return NOT_FOUND, ALREADY_PAID, and SERVICE_UNAVAILABLE errors to VTPE with the correct HTTP status and JSON format."
 ---
 
@@ -9,7 +10,7 @@ When VTPE calls your Product Information API (`GET {API_URL}/{reference}`), retu
 
 All error responses from your Product Information API must use this JSON structure:
 
-```json theme={null}
+```json
 {
   "error": "CODE",
   "errorMessage": "Human-readable message"
@@ -29,7 +30,7 @@ Return this error when the requested reference does not exist in your system.
 | HTTP Status | 404 |
 | Error Code | NOT\_FOUND |
 
-```json theme={null}
+```json
 {
   "error": "NOT_FOUND",
   "errorMessage": "Reference not found"
@@ -45,7 +46,7 @@ Return this error when payment was already completed for this reference. This pr
 | HTTP Status | 409 |
 | Error Code | ALREADY\_PAID |
 
-```json theme={null}
+```json
 {
   "error": "ALREADY_PAID",
   "errorMessage": "Payment already completed"
@@ -61,13 +62,14 @@ Return this error when your service is temporarily unable to respond, for exampl
 | HTTP Status | 503 |
 | Error Code | SERVICE\_UNAVAILABLE |
 
-```json theme={null}
+```json
 {
   "error": "SERVICE_UNAVAILABLE",
   "errorMessage": "Service temporarily unavailable"
 }
 ```
 
-> [!NOTE]
->
-> VTPE uses the `errorMessage` value to inform the customer. Use clear, concise messages so the customer understands what went wrong.
+<Note>
+VTPE uses the `errorMessage` value to inform the customer. Use clear, concise messages so the customer understands what went wrong.
+
+</Note>

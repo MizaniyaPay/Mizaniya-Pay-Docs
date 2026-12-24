@@ -37,7 +37,7 @@ The total of all lines must not be more than `amount`. What is left stays with y
 You charge 15,000 DZD (`amount: 1500000`) and send 500 DZD to one connected account and 12.5% to another.
 
 ```bash cURL
-curl -X POST "https://pg-api.mizaniyapay.dz/api/v1/payments" \
+curl -X POST "$GATEWAY_BASE_URL/api/v1/payments" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

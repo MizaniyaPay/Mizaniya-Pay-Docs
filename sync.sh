@@ -28,6 +28,15 @@ products = [
   ("dynamic-qr", "Dynamic QR", "Dynamic-QR-Code-Api-Documentation"),
   ("connected-accounts", "Connected Accounts", "Connected-Account-Api-Documentation"),
 ]
+icons = {"payment-gateway": "credit-card", "vtpe": "store", "dynamic-qr": "qrcode", "connected-accounts": "users"}
+
+def group_label(tab, group):
+  if tab == "Documentation":
+    return group
+  if tab == "Errors":
+    return "Errors"
+  return f'{tab.replace("API Reference", "API")} · {group}'
+
 dropdowns = []
 for slug, label, folder in products:
     cfg = json.load(open(os.path.join(workspace, folder, "docs.json"), encoding="utf-8"))
@@ -35,10 +44,10 @@ for slug, label, folder in products:
     for tab in cfg["navigation"]["tabs"]:
         for group in tab["groups"]:
             groups.append({
-                "group": f'{tab["tab"]} · {group["group"]}',
+                "group": group_label(tab["tab"], group["group"]),
                 "pages": [f'{slug}/{page}' for page in group["pages"]],
             })
-    dropdowns.append({"dropdown": label, "groups": groups})
+    dropdowns.append({"dropdown": label, "icon": icons[slug], "groups": groups})
 root = {
   "theme": "mint",
   "name": "Mizaniya Pay Developer Docs",
@@ -46,7 +55,11 @@ root = {
   "colors": {"primary": "#2f769d", "light": "#2f769d", "dark": "#2f769d"},
   "logo": {"light": "/logo/logomizaniya.png", "dark": "/logo/logomizaniya.png"},
   "favicon": "/favicon.svg",
-  "navigation": {"dropdowns": [{"dropdown": "Overview", "groups": [{"group": "Start", "pages": ["index"]}]}] + dropdowns},
+  "navbar": {
+    "links": [{"label": "Contact", "href": "mailto:contact@mizaniyapay.com"}],
+    "primary": {"type": "button", "label": "Partner Portal", "href": "https://partner.mizaniyapay.dz/"},
+  },
+  "navigation": {"dropdowns": [{"dropdown": "Overview", "icon": "house", "groups": [{"group": "Start", "pages": ["index", "base-urls"]}]}] + dropdowns},
 }
 json.dump(root, open(os.path.join(here, "docs.json"), "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 open(os.path.join(here, "docs.json"), "a").write("\n")

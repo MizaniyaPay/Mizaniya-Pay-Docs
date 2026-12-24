@@ -7,7 +7,7 @@ description: "Onboard your first test connected account in five steps."
 
 <Steps>
   <Step title="Base URL">
-    `https://merchant-api.mizaniyapay.dz`. Every path starts with `/connected-accounts`.
+    Copy `{ACCOUNTS_BASE_URL}` from the [Partner Portal](https://partner.mizaniyapay.dz/). Every path starts with `/connected-accounts`. Test and live use the same URL.
   </Step>
   <Step title="Create an API key">
     In your merchant dashboard. Use `pk_test_…` for test and `pk_live_…` for live. A new key must be approved first.
@@ -21,7 +21,7 @@ description: "Onboard your first test connected account in five steps."
 
 <CodeGroup>
 ```bash cURL
-curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/onboarding/onboard" \
+curl -X POST "$ACCOUNTS_BASE_URL/connected-accounts/onboarding/onboard" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -36,7 +36,7 @@ curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/onboarding/
 
 ```javascript Node.js
 const res = await fetch(
-  'https://merchant-api.mizaniyapay.dz/connected-accounts/onboarding/onboard',
+  `${process.env.ACCOUNTS_BASE_URL}/connected-accounts/onboarding/onboard`,
   {
     method: 'POST',
     headers: {

@@ -1,5 +1,6 @@
 ---
 title: "Transfers to connected accounts"
+sidebarTitle: "Transfers"
 description: "Send part of a customer's payment to a connected account of your merchant when it succeeds."
 ---
 
@@ -7,6 +8,7 @@ A **transfer** credits part of a successful payment to a connected account. The 
 
 <Note>
 Amounts in this API are in **DZD**, not centimes. This is different from the Payment Gateway API, where amounts are in centimes.
+
 </Note>
 
 ## Requirements
@@ -47,7 +49,7 @@ Each line shows its status in [payment.success](/vtpe/api-reference/webhooks/pay
 
 Product answer for a 5,000 DZD order, with 500 DZD to one connected account and 12.5% to another:
 
-```json theme={null}
+```json
 {
   "reference": "ORD-2024-001",
   "total_amount": 5000.00,

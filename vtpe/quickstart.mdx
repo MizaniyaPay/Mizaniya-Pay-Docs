@@ -1,5 +1,6 @@
 ---
 title: "Implement Your First VTPE Integration in Minutes"
+sidebarTitle: "Quickstart"
 description: "Step-by-step guide to implement the Product Information API and webhook handler for VTPE, from creating a partner account to going live."
 ---
 
@@ -14,16 +15,18 @@ Before you begin, make sure you have:
 * Your **HMAC Secret** for verifying webhook signatures
 * An HTTPS-accessible server to host your endpoints
 
-**1. Create a Partner Account**
+<Steps>
+<Step title="Create a Partner Account">
 
 Register at the [Partner Portal](https://partner.mizaniyapay.dz/). Once your account is approved by Mizaniya Pay, you will receive your **API Secret** and **HMAC Secret**. Store both values securely as environment variables before proceeding.
 
-```bash theme={null}
+```bash
 export VTPE_API_SECRET="your_api_secret"
 export VTPE_HMAC_SECRET="your_hmac_secret"
 ```
 
-**2. Configure Your Integration**
+</Step>
+<Step title="Configure Your Integration">
 
 Provide the following two URLs to Mizaniya Pay so VTPE knows where to route requests:
 
@@ -32,11 +35,13 @@ Provide the following two URLs to Mizaniya Pay so VTPE knows where to route requ
 | API URL | `https://api.example.com/payments` | Endpoint VTPE calls to retrieve payment info |
 | Webhook URL | `https://api.example.com/webhooks/vtpe` | Endpoint that receives payment lifecycle events |
 
-**3. Implement the Product Information API**
+</Step>
+<Step title="Implement the Product Information API">
 
 Expose a `GET` endpoint at `{API_URL}/{reference}`. VTPE calls this before initiating any payment. Return the payment details or the appropriate error response.
 
-```javascript Node.js theme={null}
+<CodeGroup>
+```javascript Node.js
 import express from "express";
 const app = express();
 app.use(express.json());
@@ -74,7 +79,7 @@ app.get("/payments/:reference", authenticate, (req, res) => {
 app.listen(3000);
 ```
 
-```python Python theme={null}
+```python Python
 import os
 from flask import Flask, request, jsonify
 
@@ -107,16 +112,19 @@ def get_payment(reference):
         "details": order.details or []
     })
 ```
+</CodeGroup>
 
-> [!NOTE]
->
-> See [Errors](/vtpe/concepts/errors) for the full list of error codes and when to return each one.
+<Note>
+See [Errors](/vtpe/concepts/errors) for the full list of error codes and when to return each one.
 
-**4. Implement the Webhook Handler**
+</Note>
+</Step>
+<Step title="Implement the Webhook Handler">
 
 VTPE POSTs signed webhook events to your Webhook URL. Verify the signature, parse the `event` and `data` fields, handle each event type, and return HTTP 200 with `{ "success": true }`.
 
-```javascript Node.js theme={null}
+<CodeGroup>
+```javascript Node.js
 import crypto from "crypto";
 
 // Use raw body middleware BEFORE JSON parsing
@@ -159,7 +167,7 @@ app.post("/webhooks/vtpe", (req, res) => {
 });
 ```
 
-```python Python theme={null}
+```python Python
 import os
 import hmac
 import hashlib
@@ -197,14 +205,17 @@ def handle_webhook():
 
     return jsonify({"success": True}), 200
 ```
+</CodeGroup>
 
-**5. Verify Signatures**
+</Step>
+<Step title="Verify Signatures">
 
 VTPE signs every webhook using `HMAC-SHA256(rawBody + timestamp, HMAC_SECRET)`. The result is a plain hex string in the `X-Signature` header. Always verify this before processing any event.
 
 For the full verification guide with step-by-step instructions, see [Webhook Security](/vtpe/guides/webhook-security).
 
-**6. Go Live**
+</Step>
+<Step title="Go Live">
 
 Before switching to production, complete this checklist:
 
@@ -212,6 +223,9 @@ Before switching to production, complete this checklist:
 * Confirm both your API URL and Webhook URL are HTTPS
 * Test the full payment flow with Mizaniya Pay
 * Verify signature verification is active (never skip in production)
+
+</Step>
+</Steps>
 
 ## Next Steps
 

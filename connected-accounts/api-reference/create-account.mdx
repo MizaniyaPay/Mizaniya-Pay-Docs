@@ -38,7 +38,7 @@ description: "Starts the onboarding of a user who has no Mizaniya Pay account, a
 
 <RequestExample>
 ```bash cURL
-curl -X POST "https://merchant-api.mizaniyapay.dz/connected-accounts/onboarding/onboard" \
+curl -X POST "$ACCOUNTS_BASE_URL/connected-accounts/onboarding/onboard" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
