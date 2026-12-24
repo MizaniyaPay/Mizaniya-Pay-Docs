@@ -1,18 +1,27 @@
 ---
 title: "Base URL and keys"
 sidebarTitle: "Base URL and keys"
-description: "One base URL for every Mizaniya Pay product, and which key to send."
+description: "One base URL for every Mizaniya Pay product, which key to send, and how to try a call from these docs."
 ---
 
-Every product uses the same base URL:
+Every product uses the same base URL.
 
-```text
-https://api-dev.mizaniyapay.dz
-```
+| Environment | Base URL | Status |
+|---|---|---|
+| **Dev** | `https://api-dev.mizaniyapay.dz` | Available, for testing only |
+| **Production** | – | Available soon |
 
 <Warning>
-This is the development address, for testing only. Do not send real payments to it.
+Do not send real payments to Dev. Dev needs keys from the [Dev Partner Portal](https://partner-staging.mizaniyapay.com.dz). Production keys do not work on it.
 </Warning>
+
+## Try a call from these docs
+
+1. Open an endpoint page, for example [Get a payment](/payment-gateway/api-reference/get-payment).
+2. Click **Try it**.
+3. Paste your Dev key in `x-api-key`, fill in the fields and click **Send**.
+
+The call goes from your browser straight to Dev, so it really creates or changes data there. [Dynamic QR](/dynamic-qr/api-reference/create-dynamic-qr) has no **Try it** button because each request must be signed. Use its cURL example instead.
 
 ## Paths
 

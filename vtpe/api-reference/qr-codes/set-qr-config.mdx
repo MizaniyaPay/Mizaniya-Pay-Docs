@@ -1,5 +1,6 @@
 ---
-title: "POST /set-qr-config: Attach Amount Configuration to QR Code"
+title: "Set amounts on a QR code"
+api: "POST /vtpe/v1/set-qr-config"
 sidebarTitle: "Set amounts"
 description: "Attach one or more DZD payment amounts to a static Mizaniya Pay QR code, with optional expiry and single-use settings."
 ---
@@ -7,10 +8,6 @@ description: "Attach one or more DZD payment amounts to a static Mizaniya Pay QR
 Use the `/set-qr-config` endpoint to associate one or more Algerian Dinar (DZD) amounts with a static QR code. If you call this endpoint again with the same `token`, the previous configuration is replaced entirely. When multiple amounts are configured, the customer selects one on the payment platform. When a single amount is configured, the platform skips selection and displays that amount directly.
 
 ## Request
-
-```http
-POST https://api-dev.mizaniyapay.dz/vtpe/v1/set-qr-config
-```
 
 ### Headers
 
@@ -35,7 +32,7 @@ An array of DZD amounts. Supply a single amount to skip the customer selection s
 
 </ParamField>
 
-<ParamField body="expiresAt" type="string | null">
+<ParamField body="expiresAt" type="string">
 
 An ISO 8601 timestamp indicating when the configuration expires. Pass `null` or omit for a permanent configuration.
 
@@ -47,9 +44,7 @@ When `true`, the configuration is automatically cleared after the first successf
 
 </ParamField>
 
-## Code examples
-
-<CodeGroup>
+<RequestExample>
 ```bash cURL
 curl -X POST "https://api-dev.mizaniyapay.dz/vtpe/v1/set-qr-config" \
   -H "Content-Type: application/json" \
@@ -101,7 +96,7 @@ response = requests.post(url, headers=headers, json=payload)
 print(response.status_code)
 print(response.json())
 ```
-</CodeGroup>
+</RequestExample>
 
 ## Responses
 

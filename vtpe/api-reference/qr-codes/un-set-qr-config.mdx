@@ -1,5 +1,6 @@
 ---
-title: "POST /un-set-qr-config: Clear QR Code Amount Configuration"
+title: "Clear the amounts of a QR code"
+api: "POST /vtpe/v1/un-set-qr-config"
 sidebarTitle: "Clear amounts"
 description: "Remove the current amount configuration from a static Mizaniya Pay QR code so it no longer presents pre-configured amounts."
 ---
@@ -7,10 +8,6 @@ description: "Remove the current amount configuration from a static Mizaniya Pay
 Use the `/un-set-qr-config` endpoint to remove any existing amount configuration from a static QR code. This is helpful when you want to deactivate pricing on a QR code, for example at the end of a campaign or when a product is no longer offered. On success the API returns `204 No Content` with an empty response body.
 
 ## Request
-
-```http
-POST https://api-dev.mizaniyapay.dz/vtpe/v1/un-set-qr-config
-```
 
 ### Headers
 
@@ -37,9 +34,7 @@ QR code identifier retrieved from the Partner Portal.
 }
 ```
 
-## Code examples
-
-<CodeGroup>
+<RequestExample>
 ```bash cURL
 curl -X POST "https://api-dev.mizaniyapay.dz/vtpe/v1/un-set-qr-config" \
   -H "Content-Type: application/json" \
@@ -94,7 +89,7 @@ if response.status_code == 204:
 else:
     print(f"Error {response.status_code}: {response.json()}")
 ```
-</CodeGroup>
+</RequestExample>
 
 ## Responses
 

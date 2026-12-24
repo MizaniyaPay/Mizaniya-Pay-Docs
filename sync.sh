@@ -55,6 +55,10 @@ root = {
   "colors": {"primary": "#2f769d", "light": "#2f769d", "dark": "#2f769d"},
   "logo": {"light": "/logo/logomizaniya.png", "dark": "/logo/logomizaniya.png"},
   "favicon": "/favicon.svg",
+  "api": {
+    "playground": {"display": "interactive", "proxy": False},
+    "mdx": {"server": "https://api-dev.mizaniyapay.dz", "auth": {"method": "key", "name": "x-api-key"}}
+  },
   "navbar": {
     "links": [{"label": "Contact", "href": "mailto:contact@mizaniyapay.com"}],
     "primary": {"type": "button", "label": "Partner Portal", "href": "https://partner.mizaniyapay.dz/"},

@@ -1,5 +1,6 @@
 ---
-title: "Payment Status API: GET /vtpe/v1/payments/{reference}/status"
+title: "Get the payment status"
+api: "GET /vtpe/v1/payments/{reference}/status"
 sidebarTitle: "Get payment status"
 description: "Query the current lock and payment state of a product reference. Use this to reconcile missing webhooks or check status before releasing a product."
 ---
@@ -445,9 +446,7 @@ You exceeded 60 requests per minute. Back off and retry. This endpoint is safe t
 </Accordion>
 </AccordionGroup>
 
-## Code Examples
-
-<CodeGroup>
+<RequestExample>
 ```javascript Node.js
 import fetch from "node-fetch";
 
@@ -537,7 +536,7 @@ else:
     # Treat unknown stages as held
     print("Unknown stage:", status["stage"])
 ```
-</CodeGroup>
+</RequestExample>
 
 ## Integration Notes
 
