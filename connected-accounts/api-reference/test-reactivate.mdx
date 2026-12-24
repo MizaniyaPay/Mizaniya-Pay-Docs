@@ -1,6 +1,6 @@
 ---
 title: "Reactivate a test account"
-api: "POST /connected-accounts/test/{id}/reactivate"
+api: "POST /accounts/v1/test/{id}/reactivate"
 description: "Simulates Mizaniya Pay lifting the suspension of a test account."
 ---
 
@@ -8,9 +8,9 @@ Test key only. Simulates the Mizaniya Pay review on a **test** account connected
 
 ## Headers
 
-<ParamField header="x-api-key" type="string" required>
-  Your **test** API key, `pk_test_…`.
-</ParamField>
+| Header | Value |
+|---|---|
+| `x-api-key` | Your **test** API key, `pk_test_…`. |
 
 ## Path
 
@@ -21,7 +21,7 @@ Test key only. Simulates the Mizaniya Pay review on a **test** account connected
 
 <RequestExample>
 ```bash cURL
-curl -X POST "$ACCOUNTS_BASE_URL/connected-accounts/test/5500000007/reactivate" \
+curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/test/5500000007/reactivate" \
   -H "x-api-key: $MIZANIYA_TEST_API_KEY"
 ```
 </RequestExample>

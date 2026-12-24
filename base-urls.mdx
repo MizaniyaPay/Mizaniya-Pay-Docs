@@ -1,56 +1,60 @@
 ---
-title: "Base URLs and keys"
-sidebarTitle: "Base URLs and keys"
-description: "The base URL, path and key for each Mizaniya Pay product, and how to test."
+title: "Base URL and keys"
+sidebarTitle: "Base URL and keys"
+description: "One base URL for every Mizaniya Pay product, which key to send, and how to try a call from these docs."
 ---
 
-Every request goes to **base URL + path**. Your base URLs are in the [Partner Portal](https://partner.mizaniyapay.dz/). These docs use a name for each one, so replace the name with the URL you copied.
+Every product uses the same base URL.
 
-| Product | Name in these docs |
-|---|---|
-| Payment Gateway | `{GATEWAY_BASE_URL}` |
-| Connected Accounts | `{ACCOUNTS_BASE_URL}` |
-| VTPE and Dynamic QR | `{VTPE_BASE_URL}` |
+| Environment | Base URL | Status |
+|---|---|---|
+| **Dev** | `https://api-dev.mizaniyapay.dz` | Available, for testing only |
+| **Production** | – | Available soon |
 
-<Note>
-For VTPE and Dynamic QR, it is the **API URL** on the **Configuration** page, under **Classic URLs & Keys**. Copy every URL without a `/` at the end.
-</Note>
+<Warning>
+Do not send real payments to Dev. Dev needs keys from the [Dev Partner Portal](https://partner-staging.mizaniyapay.com.dz). Production keys do not work on it.
+</Warning>
 
-To run the shell examples, set the ones you use first:
+## Try a call from these docs
 
-```bash
-export GATEWAY_BASE_URL="paste it from the portal"
-export ACCOUNTS_BASE_URL="paste it from the portal"
-export VTPE_BASE_URL="paste it from the portal"
-```
+1. Open an endpoint page, for example [Get a payment](/payment-gateway/api-reference/get-payment).
+2. Click **Try it**.
+3. Paste your Dev key in `x-api-key`, fill in the fields and click **Send**.
 
-## Paths and key header
+The call goes from your browser straight to Dev, so it really creates or changes data there. [Dynamic QR](/dynamic-qr/api-reference/create-dynamic-qr) has no **Try it** button because each request must be signed. Use its cURL example instead.
+
+## Paths
+
+Add the path of the product you call.
 
 | What you call | Path starts with | Send your key in |
 |---|---|---|
-| Payment Gateway | `/api/v1` | `x-api-key` |
-| Connected Accounts | `/connected-accounts` | `x-api-key` |
-| VTPE payment status | `/partner/payments/v1` | `x-api-key` |
-| VTPE static QR codes | `/set-qr-config` `/un-set-qr-config` | `x-api-key` |
-| Dynamic QR | `/api/v1/qr/dynamic` | `Authorization`, plus a [signature](/dynamic-qr/authentication) |
+| Payment Gateway | `/gateway/v1` | `x-api-key` |
+| Connected Accounts | `/accounts/v1` | `x-api-key` |
+| VTPE | `/vtpe/v1` | `x-api-key` |
+| Dynamic QR | `/vtpe/v1/qr/dynamic` | `Authorization`, plus a [signature](/dynamic-qr/authentication) |
 
-## Test and live
+For example, this reads a payment:
 
-| Product | How to test |
-|---|---|
-| Payment Gateway | Same base URL. A `pk_test_…` key is test, a `pk_live_…` key is live. See [Test mode](/payment-gateway/testing/test-mode). |
-| Connected Accounts | Same base URL. A `pk_test_…` key is test, a `pk_live_…` key is live. See [Test mode](/connected-accounts/testing/test-mode). |
-| VTPE and Dynamic QR | There is no public test environment. Requests are live. |
+```bash
+curl "https://api-dev.mizaniyapay.dz/gateway/v1/payments/PAYMENT_ID" \
+  -H "x-api-key: $MIZANIYA_API_KEY"
+```
+
+An address that is not in these docs returns `404`.
+
+## Test keys
+
+Payment Gateway and Connected Accounts have test keys (`pk_test_…`). No card is charged and no real account is created. See [Payment Gateway test mode](/payment-gateway/testing/test-mode) and [Connected Accounts test mode](/connected-accounts/testing/test-mode). VTPE and Dynamic QR have no test keys.
 
 ## VTPE: which URLs are yours
 
-VTPE works in both directions, so you will see three URLs. Only one is ours.
+VTPE also calls you, on two URLs that you host.
 
-| URL | Who hosts it | What it is for |
-|---|---|---|
-| `{VTPE_BASE_URL}` | Mizaniya Pay | You call it |
-| `{API_URL}` | You | VTPE calls it to read a payment's details |
-| Webhook URL | You | VTPE calls it to send you events |
+| URL | What it is for |
+|---|---|
+| `{API_URL}` | VTPE calls it to read a payment's details |
+| Webhook URL | VTPE calls it to send you events |
 
 ## VTPE: which key to use
 
@@ -59,6 +63,6 @@ VTPE has two API keys, and the Partner Portal calls both **API Secret Key**. Usi
 | Key | Where it is in the portal | Use it for |
 |---|---|---|
 | Integration key (**API Secret** in these docs) | **Configuration** → **Business URLs & Keys** | [Payment status](/vtpe/api-reference/payments/payment-status), [Dynamic QR](/dynamic-qr/authentication), and checking the requests VTPE sends you |
-| Global API key | **Configuration** → **Classic URLs & Keys**, next to the **API URL** | [Static QR codes](/vtpe/api-reference/qr-codes/overview) |
+| Global API key | **Configuration** → **Classic URLs & Keys** | [Static QR codes](/vtpe/api-reference/qr-codes/overview) |
 
 The **HMAC Secret** in these docs is the **Signature Secret Key** in the portal. It signs webhooks and Dynamic QR requests. Never send it in a request.

@@ -1,6 +1,6 @@
 ---
 title: "Approve a test account"
-api: "POST /connected-accounts/test/{id}/approve"
+api: "POST /accounts/v1/test/{id}/approve"
 description: "Simulates Mizaniya Pay approving a test account that submitted its KYB."
 ---
 
@@ -8,9 +8,9 @@ Test key only. Simulates the Mizaniya Pay review on a **test** account connected
 
 ## Headers
 
-<ParamField header="x-api-key" type="string" required>
-  Your **test** API key, `pk_test_…`.
-</ParamField>
+| Header | Value |
+|---|---|
+| `x-api-key` | Your **test** API key, `pk_test_…`. |
 
 ## Path
 
@@ -21,7 +21,7 @@ Test key only. Simulates the Mizaniya Pay review on a **test** account connected
 
 <RequestExample>
 ```bash cURL
-curl -X POST "$ACCOUNTS_BASE_URL/connected-accounts/test/5500000007/approve" \
+curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/test/5500000007/approve" \
   -H "x-api-key: $MIZANIYA_TEST_API_KEY"
 ```
 </RequestExample>

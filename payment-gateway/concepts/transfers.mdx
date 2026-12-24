@@ -37,7 +37,7 @@ The total of all lines must not be more than `amount`. What is left stays with y
 You charge 15,000 DZD (`amount: 1500000`) and send 500 DZD to one connected account and 12.5% to another.
 
 ```bash cURL
-curl -X POST "$GATEWAY_BASE_URL/api/v1/payments" \
+curl -X POST "https://api-dev.mizaniyapay.dz/gateway/v1/payments" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -53,7 +53,7 @@ curl -X POST "$GATEWAY_BASE_URL/api/v1/payments" \
 
 The first line credits 50,000 centimes. The second credits 187,500 centimes (12.5% of 1,500,000). You keep 1,262,500 centimes (12,625 DZD). The payer is charged `amount` plus your gateway fee.
 
-Once the payment settles, `GET /api/v1/payments/{id}` returns each line:
+Once the payment settles, `GET /gateway/v1/payments/{id}` returns each line:
 
 ```json
 "transfers": [

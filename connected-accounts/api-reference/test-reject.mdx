@@ -1,6 +1,6 @@
 ---
 title: "Reject a test account"
-api: "POST /connected-accounts/test/{id}/reject"
+api: "POST /accounts/v1/test/{id}/reject"
 description: "Simulates Mizaniya Pay rejecting a test account, with a reason."
 ---
 
@@ -8,9 +8,9 @@ Test key only. Simulates the Mizaniya Pay review on a **test** account connected
 
 ## Headers
 
-<ParamField header="x-api-key" type="string" required>
-  Your **test** API key, `pk_test_…`.
-</ParamField>
+| Header | Value |
+|---|---|
+| `x-api-key` | Your **test** API key, `pk_test_…`. |
 
 ## Path
 
@@ -26,7 +26,7 @@ Test key only. Simulates the Mizaniya Pay review on a **test** account connected
 
 <RequestExample>
 ```bash cURL
-curl -X POST "$ACCOUNTS_BASE_URL/connected-accounts/test/5500000007/reject" \
+curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/test/5500000007/reject" \
   -H "x-api-key: $MIZANIYA_TEST_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{ "reason": "The commercial register is unreadable" }'

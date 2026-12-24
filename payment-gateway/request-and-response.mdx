@@ -12,7 +12,7 @@ description: "Conventions for bodies, amounts, dates, tracing, versioning and er
 | Allowed range | Default 50 – 1,000,000 DZD (`5000` – `100000000` centimes). |
 | Dates | ISO-8601 UTC, e.g. `2026-08-02T12:04:31.000Z`. |
 | Tracing | Every response has an `x-request-id` header. Send your own and we echo it back. |
-| Versioning | Breaking changes ship as `/api/v2`; `/api/v1` never breaks. New optional fields and events may appear: ignore what you don't know. |
+| Versioning | Breaking changes ship as `/gateway/v2`; `/gateway/v1` never breaks. New optional fields and events may appear: ignore what you don't know. |
 | Rate limit | 120 requests per minute. |
 
 ## Success envelope

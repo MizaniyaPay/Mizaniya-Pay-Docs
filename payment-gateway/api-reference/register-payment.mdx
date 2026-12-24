@@ -1,14 +1,14 @@
 ---
 title: "Register a payment"
-api: "POST /api/v1/payments"
+api: "POST /gateway/v1/payments"
 description: "Creates a payment and returns the hosted checkout link."
 ---
 
 ## Headers
 
-<ParamField header="x-api-key" type="string" required>
-  Your API key, `pk_test_…` or `pk_live_…`.
-</ParamField>
+| Header | Value |
+|---|---|
+| `x-api-key` | Your API key, `pk_test_…` or `pk_live_…`. |
 
 ## Body
 
@@ -58,7 +58,7 @@ description: "Creates a payment and returns the hosted checkout link."
 
 <RequestExample>
 ```bash cURL
-curl -X POST "$GATEWAY_BASE_URL/api/v1/payments" \
+curl -X POST "https://api-dev.mizaniyapay.dz/gateway/v1/payments" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{

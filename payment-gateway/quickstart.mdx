@@ -7,7 +7,7 @@ description: "Register your first payment and receive the result in five steps."
 
 <Steps>
   <Step title="Base URL">
-    Copy `{GATEWAY_BASE_URL}` from the [Partner Portal](https://partner.mizaniyapay.dz/). Every path starts with `/api/v1`. Test and live use the same URL.
+    `https://api-dev.mizaniyapay.dz`. Every path starts with `/gateway/v1`. Test and live use the same URL.
   </Step>
   <Step title="Create an API key">
     In your merchant dashboard. Use `pk_test_…` for test and `pk_live_…` for live. A new key must be approved first.
@@ -21,7 +21,7 @@ description: "Register your first payment and receive the result in five steps."
 
 <CodeGroup>
 ```bash cURL
-curl -X POST "$GATEWAY_BASE_URL/api/v1/payments" \
+curl -X POST "https://api-dev.mizaniyapay.dz/gateway/v1/payments" \
   -H "x-api-key: $MIZANIYA_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -36,7 +36,7 @@ curl -X POST "$GATEWAY_BASE_URL/api/v1/payments" \
 ```
 
 ```javascript Node.js
-const res = await fetch(`${process.env.GATEWAY_BASE_URL}/api/v1/payments`, {
+const res = await fetch('https://api-dev.mizaniyapay.dz/gateway/v1/payments', {
   method: 'POST',
   headers: {
     'x-api-key': process.env.MIZANIYA_API_KEY,
@@ -100,5 +100,5 @@ When the payment reaches a status you must act on, we `POST` to your webhook URL
 Ship the order only when `payment.status` is `success`. You can double-check with [Get a payment](/payment-gateway/api-reference/get-payment).
 
 <Tip>
-When the payer comes back to your `successUrl` or `failureUrl`, we append `reference=<your reference>` and keep your own query parameters. Do not treat the redirect as proof of payment: rely on the webhook or `GET /payments/{id}`.
+When the payer comes back to your `successUrl` or `failureUrl`, we append `reference=<your reference>` and keep your own query parameters. Do not treat the redirect as proof of payment: rely on the webhook or `GET /gateway/v1/payments/{id}`.
 </Tip>

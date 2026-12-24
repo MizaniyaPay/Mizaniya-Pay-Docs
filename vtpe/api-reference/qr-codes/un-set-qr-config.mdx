@@ -1,5 +1,6 @@
 ---
-title: "POST /un-set-qr-config: Clear QR Code Amount Configuration"
+title: "Clear the amounts of a QR code"
+api: "POST /vtpe/v1/un-set-qr-config"
 sidebarTitle: "Clear amounts"
 description: "Remove the current amount configuration from a static Mizaniya Pay QR code so it no longer presents pre-configured amounts."
 ---
@@ -8,10 +9,6 @@ Use the `/un-set-qr-config` endpoint to remove any existing amount configuration
 
 ## Request
 
-```http
-POST {VTPE_BASE_URL}/un-set-qr-config
-```
-
 ### Headers
 
 | Header | Value |
@@ -19,7 +16,7 @@ POST {VTPE_BASE_URL}/un-set-qr-config
 | `Content-Type` | `application/json` |
 | `x-api-key` | Your global API key |
 
-The base URL is the **API URL** in the Partner Portal, and the key is the **global API key** next to it. See [Base URLs and keys](/base-urls#vtpe-which-key-to-use).
+The key is the **global API key** in the Partner Portal. See [Base URL and keys](/base-urls#vtpe-which-key-to-use).
 
 ### Body parameters
 
@@ -37,11 +34,9 @@ QR code identifier retrieved from the Partner Portal.
 }
 ```
 
-## Code examples
-
-<CodeGroup>
+<RequestExample>
 ```bash cURL
-curl -X POST "$VTPE_BASE_URL/un-set-qr-config" \
+curl -X POST "https://api-dev.mizaniyapay.dz/vtpe/v1/un-set-qr-config" \
   -H "Content-Type: application/json" \
   -H "x-api-key: $GLOBAL_API_KEY" \
   -d '{
@@ -50,7 +45,7 @@ curl -X POST "$VTPE_BASE_URL/un-set-qr-config" \
 ```
 
 ```javascript Node.js
-const url = `${process.env.VTPE_BASE_URL}/un-set-qr-config`;
+const url = "https://api-dev.mizaniyapay.dz/vtpe/v1/un-set-qr-config";
 
 fetch(url, {
   method: "POST",
@@ -78,7 +73,7 @@ fetch(url, {
 import os
 import requests
 
-url = f"{os.environ['VTPE_BASE_URL']}/un-set-qr-config"
+url = "https://api-dev.mizaniyapay.dz/vtpe/v1/un-set-qr-config"
 headers = {
     "Content-Type": "application/json",
     "x-api-key": os.environ["GLOBAL_API_KEY"],
@@ -94,7 +89,7 @@ if response.status_code == 204:
 else:
     print(f"Error {response.status_code}: {response.json()}")
 ```
-</CodeGroup>
+</RequestExample>
 
 ## Responses
 
