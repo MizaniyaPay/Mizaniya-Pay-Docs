@@ -53,7 +53,7 @@ curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/onboarding/onboard" \
 </RequestExample>
 
 <ResponseExample>
-```json 201 Created
+```json 201
 {
   "statusCode": 201,
   "message": "Onboarding session created successfully",
@@ -62,6 +62,58 @@ curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/onboarding/onboard" \
     "onboardingUrl": "https://connect.mizaniyapay.com/onboarding?token=a3f1…",
     "expiresAt": "2026-11-26T10:00:00.000Z"
   }
+}
+```
+
+```json 400
+{
+  "message": [
+    "phoneNumber must match +213 followed by 9 digits",
+    "email must be an email"
+  ],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+```json 401
+{
+  "statusCode": 401,
+  "message": "The API key is missing or invalid",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY401_INVALID",
+  "timestamp": "2026-12-24T10:00:00.000Z"
+}
+```
+
+```json 403
+{
+  "statusCode": 403,
+  "message": "The API key is not active (status: suspended)",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY403_NOT_ACTIVE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "status": "suspended",
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+```json 409
+{
+  "statusCode": 409,
+  "message": "A Mizaniya Pay account already uses these details",
+  "errorCode": "CONNECTED_ACCOUNT409_DUPLICATE_FIELDS",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "duplicatedFields": ["email"]
+  }
+}
+```
+
+```json 500
+{
+  "statusCode": 500,
+  "message": "Internal server error"
 }
 ```
 </ResponseExample>
@@ -78,11 +130,197 @@ Calling again with the same email and phone, before the user finishes, resumes t
 
 ## Errors
 
-| HTTP | errorCode | Cause |
-|---|---|---|
-| 400 | | Missing or malformed field, see `message`. |
-| 400 | `CONNECTED_ACCOUNT400_INVALID_TEST_EMAIL` | Test key used with an email that isn't a test value. |
-| 409 | `CONNECTED_ACCOUNT409_DUPLICATE_FIELDS` | A Mizaniya Pay account already uses this email or phone, see `details.duplicatedFields`. |
-| 409 | `CONNECTED_ACCOUNT409_ALREADY_CONNECTED` | Your user already finished this onboarding with you. |
+Open an error to see why it happens, what to do and the full response. Branch on `errorCode`, never on `message`.
 
-Plus the [authentication errors](/connected-accounts/authentication#authentication-errors).
+<AccordionGroup>
+<Accordion title="400 · Invalid field" description="No errorCode">
+
+A field is missing or malformed.
+
+**What to do:** Fix the fields listed in `message`.
+
+```json
+{
+  "message": [
+    "phoneNumber must match +213 followed by 9 digits",
+    "email must be an email"
+  ],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+</Accordion>
+<Accordion title="400 · Not a test email" description="CONNECTED_ACCOUNT400_INVALID_TEST_EMAIL">
+
+You used a test key with a real email.
+
+**What to do:** Use an email from `details.allowed`.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Test keys can only create an account with a test email",
+  "errorCode": "CONNECTED_ACCOUNT400_INVALID_TEST_EMAIL",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "allowed": [
+      "success@mizaniyapay.test",
+      "duplicate-email@mizaniyapay.test",
+      "duplicate-phone@mizaniyapay.test",
+      "duplicate-both@mizaniyapay.test",
+      "already-connected@mizaniyapay.test"
+    ]
+  }
+}
+```
+
+</Accordion>
+<Accordion title="401 · Invalid API key" description="PAYMENT_GATEWAY_API_KEY401_INVALID">
+
+The key is missing, malformed or unknown.
+
+**What to do:** Check the `x-api-key` header.
+
+```json
+{
+  "statusCode": 401,
+  "message": "The API key is missing or invalid",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY401_INVALID",
+  "timestamp": "2026-12-24T10:00:00.000Z"
+}
+```
+
+</Accordion>
+<Accordion title="403 · Key not active" description="PAYMENT_GATEWAY_API_KEY403_NOT_ACTIVE">
+
+The key is pending, inactive or suspended. See `details.status`.
+
+**What to do:** Use an active key, or wait for approval.
+
+```json
+{
+  "statusCode": 403,
+  "message": "The API key is not active (status: suspended)",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY403_NOT_ACTIVE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "status": "suspended",
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="403 · Key revoked" description="PAYMENT_GATEWAY_API_KEY403_REVOKED">
+
+The key was rejected and will never work.
+
+**What to do:** Create a new key.
+
+```json
+{
+  "statusCode": 403,
+  "message": "The API key has been revoked",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY403_REVOKED",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="403 · Merchant inactive" description="PAYMENT_GATEWAY_API_KEY403_MERCHANT_INACTIVE">
+
+Your merchant account is not active.
+
+**What to do:** Contact Mizaniya Pay.
+
+```json
+{
+  "statusCode": 403,
+  "message": "The merchant account is not active",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY403_MERCHANT_INACTIVE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "merchantId": "b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+    "merchantStatus": "suspended"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="409 · Email or phone already used" description="CONNECTED_ACCOUNT409_DUPLICATE_FIELDS">
+
+A Mizaniya Pay account already uses this email or phone. See `details.duplicatedFields`.
+
+**What to do:** [Link the account](/connected-accounts/api-reference/link-account) instead.
+
+```json
+{
+  "statusCode": 409,
+  "message": "A Mizaniya Pay account already uses these details",
+  "errorCode": "CONNECTED_ACCOUNT409_DUPLICATE_FIELDS",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "duplicatedFields": ["email"]
+  }
+}
+```
+
+</Accordion>
+<Accordion title="409 · Already connected" description="CONNECTED_ACCOUNT409_ALREADY_CONNECTED">
+
+This user already finished onboarding with you.
+
+**What to do:** Use the account you already have.
+
+```json
+{
+  "statusCode": 409,
+  "message": "This account is already connected to the merchant",
+  "errorCode": "CONNECTED_ACCOUNT409_ALREADY_CONNECTED",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "email": "already-connected@mizaniyapay.test"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="409 · Code just sent" description="CONNECTED_ACCOUNT409_ONBOARDING_IN_PROGRESS">
+
+Live only: a code was just emailed for this account.
+
+**What to do:** Wait for `details.retryAfterSeconds`, then retry.
+
+```json
+{
+  "statusCode": 409,
+  "message": "An onboarding code was just sent for this account; wait 42s before starting again",
+  "errorCode": "CONNECTED_ACCOUNT409_ONBOARDING_IN_PROGRESS",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "retryAfterSeconds": 42,
+    "email": "amine@example.com"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="500 · Unexpected error" description="No errorCode">
+
+Something failed on our side.
+
+**What to do:** Retry later.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+</Accordion>
+</AccordionGroup>

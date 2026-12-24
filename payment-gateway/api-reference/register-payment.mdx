@@ -74,7 +74,7 @@ curl -X POST "https://api-dev.mizaniyapay.dz/gateway/v1/payments" \
 </RequestExample>
 
 <ResponseExample>
-```json 201 Created
+```json 201
 {
   "statusCode": 201,
   "message": "Payment registered successfully.",
@@ -91,6 +91,131 @@ curl -X POST "https://api-dev.mizaniyapay.dz/gateway/v1/payments" \
     "checkoutUrl": "https://checkout.mizaniyapay.com/9f1c…?lang=fr",
     "transfers": []
   }
+}
+```
+
+```json 400
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 400,
+  "message": "Request validation failed",
+  "errorCode": "VALIDATION400_BAD_REQUEST",
+  "details": {
+    "failures": [
+      {
+        "field": "amount",
+        "constraints": ["isInt"]
+      },
+      {
+        "field": "reference",
+        "constraints": ["isLength", "isNotEmpty", "isString"]
+      }
+    ]
+  }
+}
+```
+
+```json 401
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 401,
+  "message": "The API key is missing or invalid",
+  "errorCode": "API_KEY401_INVALID"
+}
+```
+
+```json 403
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 403,
+  "message": "The API key is not active (status: suspended)",
+  "errorCode": "API_KEY403_NOT_ACTIVE",
+  "details": {
+    "status": "suspended",
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+```json 409
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 409,
+  "message": "A payment with this reference already exists for this API key",
+  "errorCode": "PAYMENT_INSTANCE409_DUPLICATE_REFERENCE",
+  "details": {
+    "reference": "COMMANDE-2024-8756"
+  }
+}
+```
+
+```json 422
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 422,
+  "message": "This merchant has no wallet, so payments on this key cannot be settled",
+  "errorCode": "SETTLEMENT422_MERCHANT_WALLET_MISSING",
+  "details": {
+    "merchantId": "b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+  }
+}
+```
+
+```json 429
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 429,
+  "message": "ThrottlerException: Too Many Requests",
+  "errorCode": "RATE429_LIMIT_EXCEEDED"
+}
+```
+
+```json 500
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 500,
+  "message": "An unexpected error occurred",
+  "errorCode": "SYS500_INTERNAL_ERROR"
+}
+```
+
+```json 502
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 502,
+  "message": "The payment could not be registered with the card network",
+  "errorCode": "SATIM502_REGISTRATION_FAILED",
+  "details": {
+    "paymentId": "6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+    "reason": "unavailable"
+  }
+}
+```
+
+```json 503
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 503,
+  "message": "The account registry is unavailable; try again shortly",
+  "errorCode": "REGISTRY503_UNAVAILABLE"
 }
 ```
 </ResponseExample>
@@ -113,15 +238,370 @@ curl -X POST "https://api-dev.mizaniyapay.dz/gateway/v1/payments" \
 
 ## Errors
 
-| HTTP | errorCode | Cause |
-|---|---|---|
-| 400 | `VALIDATION400_BAD_REQUEST` | Missing or malformed field, see `details.failures`. |
-| 400 | `PAYMENT_INSTANCE400_AMOUNT_OUT_OF_RANGE` | Amount outside your range. |
-| 400 | `PAYMENT_INSTANCE400_UNSUPPORTED_CURRENCY` | Currency not supported. |
-| 400 | `VALIDATION422_UNPROCESSABLE_ENTITY` | `metadata` too large. |
-| 409 | `PAYMENT_INSTANCE409_DUPLICATE_REFERENCE` | Reference already used. |
-| 422 | `SETTLEMENT422_MERCHANT_WALLET_MISSING` | No wallet to settle into, contact us. |
-| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | Your key does not charge into the Mizaniya Pay SATIM account. |
-| 422 | `PAYMENT422_TRANSFERS_INVALID` | A transfer is malformed, a destination is repeated, or the transfers add up to more than `amount`. See `details`. |
-| 422 | `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not an approved connected account with an active connection to you, or is in another environment. |
-| 502 | `SATIM502_REGISTRATION_FAILED` | Card network unavailable, retry with a new reference. |
+Open an error to see why it happens, what to do and the full response. Branch on `errorCode`, never on `message`.
+
+<AccordionGroup>
+<Accordion title="400 · Invalid field" description="VALIDATION400_BAD_REQUEST">
+
+A field is missing, malformed or not in the list above.
+
+**What to do:** Fix the fields in `details.failures`.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 400,
+  "message": "Request validation failed",
+  "errorCode": "VALIDATION400_BAD_REQUEST",
+  "details": {
+    "failures": [
+      {
+        "field": "amount",
+        "constraints": ["isInt"]
+      },
+      {
+        "field": "reference",
+        "constraints": ["isLength", "isNotEmpty", "isString"]
+      }
+    ]
+  }
+}
+```
+
+</Accordion>
+<Accordion title="400 · Amount out of range" description="PAYMENT_INSTANCE400_AMOUNT_OUT_OF_RANGE">
+
+`amount` is below the minimum or above the maximum.
+
+**What to do:** Use the limits in `details`, in centimes.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 400,
+  "message": "The amount is outside the range this gateway accepts",
+  "errorCode": "PAYMENT_INSTANCE400_AMOUNT_OUT_OF_RANGE",
+  "details": {
+    "amount": 1000,
+    "minAmount": 5000,
+    "maxAmount": 100000000
+  }
+}
+```
+
+</Accordion>
+<Accordion title="400 · Currency not supported" description="PAYMENT_INSTANCE400_UNSUPPORTED_CURRENCY">
+
+`currency` is not accepted.
+
+**What to do:** Send `DZD`.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 400,
+  "message": "The requested currency is not supported",
+  "errorCode": "PAYMENT_INSTANCE400_UNSUPPORTED_CURRENCY",
+  "details": {
+    "currency": "EUR",
+    "supported": ["DZD"]
+  }
+}
+```
+
+</Accordion>
+<Accordion title="400 · Metadata too large" description="VALIDATION422_UNPROCESSABLE_ENTITY">
+
+`metadata` is over 4 KB.
+
+**What to do:** Send less data.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 400,
+  "message": "The metadata exceeds the maximum size",
+  "errorCode": "VALIDATION422_UNPROCESSABLE_ENTITY",
+  "details": {
+    "size": 5210,
+    "limit": 4096
+  }
+}
+```
+
+</Accordion>
+<Accordion title="401 · Invalid API key" description="API_KEY401_INVALID">
+
+The key is missing, malformed or unknown.
+
+**What to do:** Check the `x-api-key` header.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 401,
+  "message": "The API key is missing or invalid",
+  "errorCode": "API_KEY401_INVALID"
+}
+```
+
+</Accordion>
+<Accordion title="403 · Key not active" description="API_KEY403_NOT_ACTIVE">
+
+The key is pending, inactive or suspended. See `details.status`.
+
+**What to do:** Use an active key, or wait for approval.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 403,
+  "message": "The API key is not active (status: suspended)",
+  "errorCode": "API_KEY403_NOT_ACTIVE",
+  "details": {
+    "status": "suspended",
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="403 · Key revoked" description="API_KEY403_REVOKED">
+
+The key was rejected and will never work.
+
+**What to do:** Create a new key.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 403,
+  "message": "The API key has been revoked",
+  "errorCode": "API_KEY403_REVOKED",
+  "details": {
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="403 · Merchant inactive" description="MERCHANT403_INACTIVE">
+
+Your merchant account is not active.
+
+**What to do:** Contact Mizaniya Pay.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 403,
+  "message": "The merchant account is not active",
+  "errorCode": "MERCHANT403_INACTIVE",
+  "details": {
+    "merchantId": "b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+    "merchantStatus": "suspended"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="409 · Duplicate reference" description="PAYMENT_INSTANCE409_DUPLICATE_REFERENCE">
+
+You already used this `reference` with this key.
+
+**What to do:** Send a new `reference`.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 409,
+  "message": "A payment with this reference already exists for this API key",
+  "errorCode": "PAYMENT_INSTANCE409_DUPLICATE_REFERENCE",
+  "details": {
+    "reference": "COMMANDE-2024-8756"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="422 · No merchant wallet" description="SETTLEMENT422_MERCHANT_WALLET_MISSING">
+
+Live only: you have no wallet to receive the money.
+
+**What to do:** Contact Mizaniya Pay.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 422,
+  "message": "This merchant has no wallet, so payments on this key cannot be settled",
+  "errorCode": "SETTLEMENT422_MERCHANT_WALLET_MISSING",
+  "details": {
+    "merchantId": "b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="422 · Transfers not allowed" description="PAYMENT422_TRANSFERS_NOT_ALLOWED">
+
+Transfers are not available for this payment.
+
+**What to do:** Remove `transfers`, or contact Mizaniya Pay.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 422,
+  "message": "Transfers are not accepted here: payment links and the current settlement setup do not support them",
+  "errorCode": "PAYMENT422_TRANSFERS_NOT_ALLOWED",
+  "details": {
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="422 · Invalid transfers" description="PAYMENT422_TRANSFERS_INVALID">
+
+A value is not valid, a destination is repeated, or the total is more than `amount`.
+
+**What to do:** Read `details.reason`.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 422,
+  "message": "The transfers are invalid",
+  "errorCode": "PAYMENT422_TRANSFERS_INVALID",
+  "details": {
+    "reason": "the transfers add up to more than the amount",
+    "amount": 1500000,
+    "transferred": 1600000
+  }
+}
+```
+
+</Accordion>
+<Accordion title="422 · Invalid transfer destination" description="PAYMENT422_TRANSFER_DESTINATION_INVALID">
+
+A destination is not an approved account connected to you.
+
+**What to do:** Check the account in `details.destination`.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 422,
+  "message": "A transfer destination is not an approved connected account of this merchant",
+  "errorCode": "PAYMENT422_TRANSFER_DESTINATION_INVALID",
+  "details": {
+    "destination": "5500000042"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="429 · Too many requests" description="RATE429_LIMIT_EXCEEDED">
+
+You sent more than 120 requests in one minute.
+
+**What to do:** Wait for the number of seconds in the `Retry-After` header.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 429,
+  "message": "ThrottlerException: Too Many Requests",
+  "errorCode": "RATE429_LIMIT_EXCEEDED"
+}
+```
+
+</Accordion>
+<Accordion title="500 · Unexpected error" description="SYS500_INTERNAL_ERROR">
+
+Something failed on our side.
+
+**What to do:** Retry later. If it continues, send us the `requestId`.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 500,
+  "message": "An unexpected error occurred",
+  "errorCode": "SYS500_INTERNAL_ERROR"
+}
+```
+
+</Accordion>
+<Accordion title="502 · Card network error" description="SATIM502_REGISTRATION_FAILED">
+
+The card network could not open the payment.
+
+**What to do:** Retry with a **new** `reference`.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 502,
+  "message": "The payment could not be registered with the card network",
+  "errorCode": "SATIM502_REGISTRATION_FAILED",
+  "details": {
+    "paymentId": "6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+    "reason": "unavailable"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="503 · Service unavailable" description="REGISTRY503_UNAVAILABLE">
+
+A service we need to register the payment is down.
+
+**What to do:** Retry in a moment.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 503,
+  "message": "The account registry is unavailable; try again shortly",
+  "errorCode": "REGISTRY503_UNAVAILABLE"
+}
+```
+
+</Accordion>
+</AccordionGroup>

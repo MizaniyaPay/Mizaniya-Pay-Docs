@@ -62,7 +62,7 @@ curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/onboarding/link-existin
 </RequestExample>
 
 <ResponseExample>
-```json 201 Created
+```json 201
 {
   "statusCode": 201,
   "message": "Onboarding session created successfully",
@@ -71,6 +71,67 @@ curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/onboarding/link-existin
     "onboardingUrl": "https://connect.mizaniyapay.com/onboarding?token=a3f1…",
     "expiresAt": "2026-11-26T10:00:00.000Z"
   }
+}
+```
+
+```json 400
+{
+  "message": ["mizaniyaId must be 10 digits starting with 55 or 00"],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+```json 401
+{
+  "statusCode": 401,
+  "message": "The API key is missing or invalid",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY401_INVALID",
+  "timestamp": "2026-12-24T10:00:00.000Z"
+}
+```
+
+```json 403
+{
+  "statusCode": 403,
+  "message": "The API key is not active (status: suspended)",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY403_NOT_ACTIVE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "status": "suspended",
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+```json 404
+{
+  "statusCode": 404,
+  "message": "No Mizaniya Pay account matches this mizaniyaId",
+  "errorCode": "CONNECTED_ACCOUNT404_PARTICULAR_NOT_FOUND",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "mizaniyaId": "0000000001"
+  }
+}
+```
+
+```json 409
+{
+  "statusCode": 409,
+  "message": "This Mizaniya Pay account cannot be connected in its current state",
+  "errorCode": "CONNECTED_ACCOUNT409_PARTICULAR_NOT_ELIGIBLE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "mizaniyaId": "0000000002"
+  }
+}
+```
+
+```json 500
+{
+  "statusCode": 500,
+  "message": "Internal server error"
 }
 ```
 </ResponseExample>
@@ -83,15 +144,275 @@ curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/onboarding/link-existin
 
 ## Errors
 
-| HTTP | errorCode | Cause |
-|---|---|---|
-| 400 | | Malformed field, see `message`. A `mizaniyaId` must be 10 digits starting with `55` or `00`. |
-| 400 | `CONNECTED_ACCOUNT400_INVALID_TEST_MIZANIYA_ID` | Test key used with a value that isn't a test value, see `details.field` and `details.allowed`. |
-| 404 | `CONNECTED_ACCOUNT404_PARTICULAR_NOT_FOUND` | No Mizaniya Pay user has this `mizaniyaId`. |
-| 404 | `CONNECTED_ACCOUNT404_LINK_NOT_FOUND` | No connected account has this `mizaniyaId`. |
-| 409 | `CONNECTED_ACCOUNT409_PARTICULAR_NOT_ELIGIBLE` | The user hasn't finished signing up, has no email, or is blocked. |
-| 409 | `CONNECTED_ACCOUNT409_NOT_ELIGIBLE` | The connected account is suspended or has no email. |
-| 409 | `CONNECTED_ACCOUNT409_ALREADY_CONNECTED` | This account is already connected to you. |
-| 409 | `CONNECTED_ACCOUNT409_CONNECTED_TO_OTHER_MERCHANT` | Live only: this account is already connected to another merchant (that connection went past `pending`). The other merchant isn't named; `details.mizaniyaId` is the id you sent. |
+Open an error to see why it happens, what to do and the full response. Branch on `errorCode`, never on `message`.
 
-Plus the [authentication errors](/connected-accounts/authentication#authentication-errors).
+<AccordionGroup>
+<Accordion title="400 · Invalid field" description="No errorCode">
+
+A field is missing or malformed.
+
+**What to do:** Fix the fields listed in `message`.
+
+```json
+{
+  "message": ["mizaniyaId must be 10 digits starting with 55 or 00"],
+  "error": "Bad Request",
+  "statusCode": 400
+}
+```
+
+</Accordion>
+<Accordion title="400 · Not a test id" description="CONNECTED_ACCOUNT400_INVALID_TEST_MIZANIYA_ID">
+
+You used a test key with a real `mizaniyaId`.
+
+**What to do:** Use a value from `details.allowed`.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Test keys can only link a test mizaniyaId",
+  "errorCode": "CONNECTED_ACCOUNT400_INVALID_TEST_MIZANIYA_ID",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "field": "mizaniyaId",
+    "allowed": [
+      "0000000000",
+      "0000000001",
+      "0000000002",
+      "0000000003",
+      "0000000004",
+      "0000000005",
+      "0000000006",
+      "0000000007"
+    ]
+  }
+}
+```
+
+</Accordion>
+<Accordion title="401 · Invalid API key" description="PAYMENT_GATEWAY_API_KEY401_INVALID">
+
+The key is missing, malformed or unknown.
+
+**What to do:** Check the `x-api-key` header.
+
+```json
+{
+  "statusCode": 401,
+  "message": "The API key is missing or invalid",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY401_INVALID",
+  "timestamp": "2026-12-24T10:00:00.000Z"
+}
+```
+
+</Accordion>
+<Accordion title="403 · Key not active" description="PAYMENT_GATEWAY_API_KEY403_NOT_ACTIVE">
+
+The key is pending, inactive or suspended. See `details.status`.
+
+**What to do:** Use an active key, or wait for approval.
+
+```json
+{
+  "statusCode": 403,
+  "message": "The API key is not active (status: suspended)",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY403_NOT_ACTIVE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "status": "suspended",
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="403 · Key revoked" description="PAYMENT_GATEWAY_API_KEY403_REVOKED">
+
+The key was rejected and will never work.
+
+**What to do:** Create a new key.
+
+```json
+{
+  "statusCode": 403,
+  "message": "The API key has been revoked",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY403_REVOKED",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="403 · Merchant inactive" description="PAYMENT_GATEWAY_API_KEY403_MERCHANT_INACTIVE">
+
+Your merchant account is not active.
+
+**What to do:** Contact Mizaniya Pay.
+
+```json
+{
+  "statusCode": 403,
+  "message": "The merchant account is not active",
+  "errorCode": "PAYMENT_GATEWAY_API_KEY403_MERCHANT_INACTIVE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "merchantId": "b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+    "merchantStatus": "suspended"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="404 · User not found" description="CONNECTED_ACCOUNT404_PARTICULAR_NOT_FOUND">
+
+`00…` ids: no Mizaniya Pay user has this id.
+
+**What to do:** Check the `mizaniyaId` with your user.
+
+```json
+{
+  "statusCode": 404,
+  "message": "No Mizaniya Pay account matches this mizaniyaId",
+  "errorCode": "CONNECTED_ACCOUNT404_PARTICULAR_NOT_FOUND",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "mizaniyaId": "0000000001"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="404 · Account not found" description="CONNECTED_ACCOUNT404_LINK_NOT_FOUND">
+
+`55…` ids: no connected account has this id.
+
+**What to do:** Check the `mizaniyaId`.
+
+```json
+{
+  "statusCode": 404,
+  "message": "No connected account matches this mizaniyaId",
+  "errorCode": "CONNECTED_ACCOUNT404_LINK_NOT_FOUND",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "mizaniyaId": "0000000005"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="409 · User not eligible" description="CONNECTED_ACCOUNT409_PARTICULAR_NOT_ELIGIBLE">
+
+The user has not finished signing up, has no email or is blocked.
+
+**What to do:** Ask the user to complete their Mizaniya Pay account.
+
+```json
+{
+  "statusCode": 409,
+  "message": "This Mizaniya Pay account cannot be connected in its current state",
+  "errorCode": "CONNECTED_ACCOUNT409_PARTICULAR_NOT_ELIGIBLE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "mizaniyaId": "0000000002"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="409 · Account not eligible" description="CONNECTED_ACCOUNT409_NOT_ELIGIBLE">
+
+The connected account is suspended or has no email.
+
+**What to do:** Use another account, or contact Mizaniya Pay.
+
+```json
+{
+  "statusCode": 409,
+  "message": "This connected account cannot be linked in its current state",
+  "errorCode": "CONNECTED_ACCOUNT409_NOT_ELIGIBLE",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "mizaniyaId": "0000000006",
+    "status": "suspended"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="409 · Already connected" description="CONNECTED_ACCOUNT409_ALREADY_CONNECTED">
+
+This account is already connected to you.
+
+**What to do:** Use the account you already have.
+
+```json
+{
+  "statusCode": 409,
+  "message": "This account is already connected to the merchant",
+  "errorCode": "CONNECTED_ACCOUNT409_ALREADY_CONNECTED",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "mizaniyaId": "0000000007"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="409 · Connected to another merchant" description="CONNECTED_ACCOUNT409_CONNECTED_TO_OTHER_MERCHANT">
+
+Live only: the account belongs to another merchant.
+
+**What to do:** Use another account.
+
+```json
+{
+  "statusCode": 409,
+  "message": "This account is already connected to another merchant",
+  "errorCode": "CONNECTED_ACCOUNT409_CONNECTED_TO_OTHER_MERCHANT",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "mizaniyaId": "5500000007"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="409 · Code just sent" description="CONNECTED_ACCOUNT409_ONBOARDING_IN_PROGRESS">
+
+Live only: a code was just emailed for this account.
+
+**What to do:** Wait for `details.retryAfterSeconds`, then retry.
+
+```json
+{
+  "statusCode": 409,
+  "message": "An onboarding code was just sent for this account; wait 42s before starting again",
+  "errorCode": "CONNECTED_ACCOUNT409_ONBOARDING_IN_PROGRESS",
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "details": {
+    "retryAfterSeconds": 42,
+    "mizaniyaId": "5500000007"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="500 · Unexpected error" description="No errorCode">
+
+Something failed on our side.
+
+**What to do:** Retry later.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+</Accordion>
+</AccordionGroup>

@@ -13,7 +13,6 @@ description: "Conventions for bodies, ids, dates and error handling."
 | URLs | `returnUrl` and `failureUrl` must be absolute http(s) URLs. |
 | `metadata` | Any JSON object you want back. It's stored on your connection and returned in every webhook. |
 | Dates | ISO-8601 UTC, e.g. `2026-11-26T10:00:00.000Z`. |
-| Tracing | Every error has a `requestId`. Include it when you contact support. |
 
 ## Success envelope
 
@@ -33,13 +32,11 @@ description: "Conventions for bodies, ids, dates and error handling."
   "message": "A Mizaniya Pay account already uses these details",
   "errorCode": "CONNECTED_ACCOUNT409_DUPLICATE_FIELDS",
   "timestamp": "2026-11-26T10:00:00.000Z",
-  "path": "/connected-accounts/onboarding/onboard",
-  "requestId": "0b7f2c1a-7d3e-4f5a-9c2b-1e8d6a4f0b93",
   "details": { "duplicatedFields": ["email"] }
 }
 ```
 
-An invalid body is rejected before any of this, with a list of messages:
+An invalid body or parameter has no `errorCode`. It returns a list of messages:
 
 ```json
 {

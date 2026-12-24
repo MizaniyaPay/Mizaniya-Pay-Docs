@@ -18,11 +18,11 @@ Branch on `errorCode`, never on `message`. Include the `requestId` when you cont
 | 403 | `API_KEY403_REVOKED` | Key permanently rejected. |
 | 403 | `MERCHANT403_INACTIVE` | Merchant account not active. |
 | 404 | `PAYMENT_INSTANCE404_NOT_FOUND` | Payment not found for this key. |
-| 404 | `VALIDATION404_NOT_FOUND` | Unknown route, check the `/gateway/v1` prefix. |
+| 404 | `NOT_FOUND` | Unknown address. Check the path. |
 | 409 | `PAYMENT_INSTANCE409_DUPLICATE_REFERENCE` | Reference already used. |
 | 409 | `RECEIPT409_NOT_AVAILABLE` | Payment did not succeed. |
 | 422 | `SETTLEMENT422_MERCHANT_WALLET_MISSING` | No wallet to receive funds. |
-| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | Transfers are not accepted on this key. |
+| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | Transfers are not available for this payment. |
 | 422 | `PAYMENT422_TRANSFERS_INVALID` | A transfer is malformed, repeated, or the transfers exceed `amount`. |
 | 422 | `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not an approved connected account with an active connection to you. |
 | 429 | `RATE429_LIMIT_EXCEEDED` | Too many requests (120 per minute; receipt email 20 per hour). |
@@ -30,7 +30,9 @@ Branch on `errorCode`, never on `message`. Include the `requestId` when you cont
 | 500 | `RECEIPT500_GENERATION_FAILED` | The receipt could not be produced, retry later. |
 | 502 | `SATIM502_REGISTRATION_FAILED` | Card network could not open the payment, retry with a new reference. |
 | 502 | `RECEIPT502_EMAIL_FAILED` | Receipt email could not be sent. |
-| 503 | `SYS503_SERVICE_UNAVAILABLE` | Temporarily unavailable, retry later. |
+| 503 | `REGISTRY503_UNAVAILABLE` | A service we need to register the payment is down, retry in a moment. |
+
+Each endpoint page has an example of every error it can return.
 
 ## Error body
 

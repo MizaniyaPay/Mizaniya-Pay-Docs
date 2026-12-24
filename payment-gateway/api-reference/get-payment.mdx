@@ -18,7 +18,7 @@ curl "https://api-dev.mizaniyapay.dz/gateway/v1/payments/6c1d9a3e-2f0b-4a7e-9d51
 </RequestExample>
 
 <ResponseExample>
-```json 200 OK
+```json 200
 {
   "statusCode": 200,
   "message": "Payment result retrieved successfully.",
@@ -39,6 +39,79 @@ curl "https://api-dev.mizaniyapay.dz/gateway/v1/payments/6c1d9a3e-2f0b-4a7e-9d51
     "metadata": { "customerId": "C-1029" },
     "transfers": []
   }
+}
+```
+
+```json 400
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/123",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 400,
+  "message": "Validation failed (uuid is expected)",
+  "errorCode": "VALIDATION400_BAD_REQUEST"
+}
+```
+
+```json 401
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 401,
+  "message": "The API key is missing or invalid",
+  "errorCode": "API_KEY401_INVALID"
+}
+```
+
+```json 403
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 403,
+  "message": "The API key is not active (status: suspended)",
+  "errorCode": "API_KEY403_NOT_ACTIVE",
+  "details": {
+    "status": "suspended",
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+```json 404
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 404,
+  "message": "Payment not found",
+  "errorCode": "PAYMENT_INSTANCE404_NOT_FOUND",
+  "details": {
+    "id": "6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14"
+  }
+}
+```
+
+```json 429
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 429,
+  "message": "ThrottlerException: Too Many Requests",
+  "errorCode": "RATE429_LIMIT_EXCEEDED"
+}
+```
+
+```json 500
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 500,
+  "message": "An unexpected error occurred",
+  "errorCode": "SYS500_INTERNAL_ERROR"
 }
 ```
 </ResponseExample>
@@ -63,10 +136,168 @@ See all [payment failure codes](/payment-gateway/errors/payment-failure-codes).
 
 ## Errors
 
-| HTTP | errorCode | Cause |
-|---|---|---|
-| 400 | `VALIDATION400_BAD_REQUEST` | `id` is not a UUID. |
-| 404 | `PAYMENT_INSTANCE404_NOT_FOUND` | No payment with this id for your key. |
+Open an error to see why it happens, what to do and the full response. Branch on `errorCode`, never on `message`.
+
+<AccordionGroup>
+<Accordion title="400 · Invalid payment id" description="VALIDATION400_BAD_REQUEST">
+
+`id` is not a UUID.
+
+**What to do:** Send the `data.id` you got when you registered the payment.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/123",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 400,
+  "message": "Validation failed (uuid is expected)",
+  "errorCode": "VALIDATION400_BAD_REQUEST"
+}
+```
+
+</Accordion>
+<Accordion title="401 · Invalid API key" description="API_KEY401_INVALID">
+
+The key is missing, malformed or unknown.
+
+**What to do:** Check the `x-api-key` header.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 401,
+  "message": "The API key is missing or invalid",
+  "errorCode": "API_KEY401_INVALID"
+}
+```
+
+</Accordion>
+<Accordion title="403 · Key not active" description="API_KEY403_NOT_ACTIVE">
+
+The key is pending, inactive or suspended. See `details.status`.
+
+**What to do:** Use an active key, or wait for approval.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 403,
+  "message": "The API key is not active (status: suspended)",
+  "errorCode": "API_KEY403_NOT_ACTIVE",
+  "details": {
+    "status": "suspended",
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="403 · Key revoked" description="API_KEY403_REVOKED">
+
+The key was rejected and will never work.
+
+**What to do:** Create a new key.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 403,
+  "message": "The API key has been revoked",
+  "errorCode": "API_KEY403_REVOKED",
+  "details": {
+    "apiKeyId": "7d4e2a10-3c5b-4f6e-8a9d-1b2c3d4e5f60"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="403 · Merchant inactive" description="MERCHANT403_INACTIVE">
+
+Your merchant account is not active.
+
+**What to do:** Contact Mizaniya Pay.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 403,
+  "message": "The merchant account is not active",
+  "errorCode": "MERCHANT403_INACTIVE",
+  "details": {
+    "merchantId": "b3f1c2d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+    "merchantStatus": "suspended"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="404 · Payment not found" description="PAYMENT_INSTANCE404_NOT_FOUND">
+
+No payment with this `id` for your key.
+
+**What to do:** Check the `id`, and that you are on the right environment.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 404,
+  "message": "Payment not found",
+  "errorCode": "PAYMENT_INSTANCE404_NOT_FOUND",
+  "details": {
+    "id": "6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14"
+  }
+}
+```
+
+</Accordion>
+<Accordion title="429 · Too many requests" description="RATE429_LIMIT_EXCEEDED">
+
+You sent more than 120 requests in one minute.
+
+**What to do:** Wait for the number of seconds in the `Retry-After` header.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 429,
+  "message": "ThrottlerException: Too Many Requests",
+  "errorCode": "RATE429_LIMIT_EXCEEDED"
+}
+```
+
+</Accordion>
+<Accordion title="500 · Unexpected error" description="SYS500_INTERNAL_ERROR">
+
+Something failed on our side.
+
+**What to do:** Retry later. If it continues, send us the `requestId`.
+
+```json
+{
+  "timestamp": "2026-12-24T10:00:00.000Z",
+  "path": "/api/v1/payments/6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+  "requestId": "3f2b1c0d-9e8f-4a7b-8c6d-5e4f3a2b1c0d",
+  "statusCode": 500,
+  "message": "An unexpected error occurred",
+  "errorCode": "SYS500_INTERNAL_ERROR"
+}
+```
+
+</Accordion>
+</AccordionGroup>
 
 <Tip>
 Use this endpoint to confirm a result or to recover if a webhook was missed. Check [payment statuses](/payment-gateway/concepts/payment-statuses) to know what to do for each.
