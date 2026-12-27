@@ -3,7 +3,7 @@ title: "Verify the signature"
 description: "Check that a webhook really comes from Mizaniya Pay using HMAC-SHA256."
 ---
 
-Every webhook is signed with the secret of the webhook it's sent to. Verify it before you trust it.
+Every webhook is signed with your **Signature Secret Key**. Verify it before you trust it.
 
 ```text
 X-Signature = hex( HMAC-SHA256( key     = webhook signing secret,
@@ -87,5 +87,5 @@ Use this to check your implementation:
 | Expected `X-Signature` | `5ef81bd26861664f3a58ed6f4ce1de8e713c0fae393fc1a9eceee453eb8cb11a` |
 
 <Note>
-The signing secret is not your API key. You can reveal or rotate it from the webhook's page in your dashboard; rotating it takes effect on the next delivery.
+The signing secret is not your API key. Find it in the Partner Portal, in **Webhooks** → **Signature Secret Key**. It is the same for all products.
 </Note>

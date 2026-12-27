@@ -1,25 +1,82 @@
 ---
 title: "Dynamic QR codes"
-sidebarTitle: "Introduction"
-description: "Create a fixed-amount, time-limited payment QR code for one of your VTPEs, for example one per delivery."
+sidebarTitle: "How it works"
+description: "Create a QR code for one order. The customer scans it and pays the exact amount."
 ---
 
-A dynamic QR code is a payment QR code for one exact amount that expires. Your system creates one per order or delivery and shows the PNG to the customer, who scans it to pay.
+A dynamic QR code is made for **one order**. It contains the amount, it can only be paid for that amount, and it expires. You show it on a screen, a receipt or a driver's phone.
 
-Each call creates a new QR code, and it is valid until `expires_in` milliseconds after creation (10 minutes by default). The QR code accepts only the amount you sent.
+For example, a driver delivers an order of 1,500 DA. Your system creates a QR code for 1,500 DA, the driver shows it, and the customer scans and pays.
 
-## What you need
+## Which QR code do I need?
 
-| Item | Where you get it |
+| | Dynamic QR code | [Static QR code](/vtpe/api-reference/qr-codes/overview) |
+|---|---|---|
+| Made for | One order | A place, such as a shop counter |
+| Amount | Fixed by you | Chosen by the customer, or from amounts you set |
+| How long it works | 10 minutes, or the time you choose | Until you disable it |
+| How you get it | One API call per order | The Partner Portal |
+
+## How it works
+
+<Steps>
+<Step title="Your server asks for a QR code">
+You send the order reference and the amount.
+</Step>
+<Step title="We answer with an image">
+A PNG file, ready to show or print.
+</Step>
+<Step title="The customer scans and pays">
+</Step>
+<Step title="We tell your server">
+You receive the same [VTPE webhooks](/vtpe/concepts/webhooks) as for your other payments. `payment.success` means the order is paid.
+</Step>
+</Steps>
+
+## Create your first QR code
+
+You need three values from the [Dev Partner Portal](https://partner-staging.mizaniyapay.com.dz):
+
+| Value | Where to find it |
 |---|---|
-| Base URL | `https://api-dev.mizaniyapay.dz`. See [Base URL and keys](/base-urls) |
-| API key and HMAC secret | Your partner API configuration |
-| `qr-key` for each VTPE | One per VTPE that is enabled for dynamic QR codes |
+| `API_KEY` | **Configuration** → **Business URLs & Keys**, as **API Secret Key** |
+| `HMAC_SECRET` | Same place, as **Signature Secret Key**. It is also in **Webhooks** |
+| `QR_KEY` | **QR Keys** → **Create QR Key**. One key for each VTPE. |
 
-The `qr-key` must belong to the same merchant as the API key.
+Replace the three values and run this. It creates a QR code for 1,500 DA in `qr.png`.
 
-## Next steps
+```bash
+API_KEY="your_api_key"
+HMAC_SECRET="your_hmac_secret"
+QR_KEY="your_qr_key"
 
-1. Read [Authentication](/dynamic-qr/authentication) to sign your requests.
-2. Read [Create a dynamic QR code](/dynamic-qr/api-reference/create-dynamic-qr) for the body, the response and the examples.
-3. Read [Errors](/dynamic-qr/errors/api-errors) to handle failures.
+BODY='{"reference":"ORDER-2026-0001","amount":1500,"expires_in":900000}'
+TS=$(date +%s)
+SIG=$(printf '%s%s' "$BODY" "$TS" | openssl dgst -sha256 -hmac "$HMAC_SECRET" -hex | sed 's/^.* //')
+
+curl --fail-with-body -X POST "https://api-dev.mizaniyapay.dz/vtpe/v1/qr/dynamic" \
+  -H "Authorization: Bearer $API_KEY" \
+  -H "X-Signature: $SIG" \
+  -H "X-Timestamp: $TS" \
+  -H "qr-key: $QR_KEY" \
+  -H "Content-Type: application/json" \
+  --data-raw "$BODY" \
+  -o qr.png
+```
+
+`amount` is in **DZD**, not centimes. `expires_in` is in milliseconds: `900000` is 15 minutes.
+
+If `qr.png` does not open, it contains an error message. Read it with `cat qr.png`.
+
+<Warning>
+There are no test keys for VTPE. On Dev, use a key from the Dev portal.
+</Warning>
+
+<CardGroup cols={2}>
+  <Card title="Sign your requests" icon="signature" href="/dynamic-qr/authentication">
+    The same signature in Node.js, step by step.
+  </Card>
+  <Card title="All fields and errors" icon="code" href="/dynamic-qr/api-reference/create-dynamic-qr">
+    Expiry, extra data, transfers and every error.
+  </Card>
+</CardGroup>

@@ -1,98 +1,231 @@
 ---
 title: "Quickstart"
-description: "Onboard your first test connected account in five steps."
+description: "Give one of your sellers a Mizaniya Pay account, from the first click to approval, in test mode."
 ---
 
-## Before you start
+Imagine you run a marketplace. Amine sells on it, and you want to send Amine a share of each sale. Before that, Amine needs an account with Mizaniya Pay that is **connected** to you.
 
-<Steps>
-  <Step title="Base URL">
-    `https://api-dev.mizaniyapay.dz`. Every path starts with `/accounts/v1`. Test and live use the same URL.
-  </Step>
-  <Step title="Create an API key">
-    In your merchant dashboard. Use `pk_test_…` for test and `pk_live_…` for live. A new key must be approved first.
-  </Step>
-  <Step title="Create a webhook">
-    In the dashboard, add a webhook URL subscribed to `account.updated` (or all events) and copy its signing secret. The signing secret is **not** your API key.
-  </Step>
-</Steps>
+You do not build any forms. Your server asks us for a link, Amine fills in our page, and we tell you when the account is ready.
 
-## 1. Start an onboarding
+| Who | What they do |
+|---|---|
+| **You** | Ask for a link and send Amine to it |
+| **Amine** | Enters a code received by email, then their business details |
+| **Mizaniya Pay** | Checks the details, approves the account and tells your server |
 
-<CodeGroup>
-```bash cURL
-curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/onboarding/onboard" \
-  -H "x-api-key: $MIZANIYA_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "name": "Amine Benali",
-    "email": "success@mizaniyapay.test",
-    "phoneNumber": "+213550123456",
-    "returnUrl": "https://shop.example.dz/connect/done",
-    "failureUrl": "https://shop.example.dz/connect/failed",
-    "metadata": { "userId": "usr_123" }
-  }'
+You need **Node.js 20.6 or later**. In test mode no email is sent and no real account is created.
+
+## 1. Get your API key
+
+Open the [Dev Partner Portal](https://partner-staging.mizaniyapay.com.dz), go to **API Keys Management** and create a key with **Environment** = **Test** and **My Balance**. It works immediately. If you already have a `pk_test_…` key for the Payment Gateway, use the same one.
+
+## 2. Create the project
+
+```bash
+mkdir mizaniya-sellers && cd mizaniya-sellers
+npm init -y && npm install express
 ```
 
-```javascript Node.js
-const res = await fetch(
-  'https://api-dev.mizaniyapay.dz/accounts/v1/onboarding/onboard',
-  {
+Create a file named `.env`. You get the second value in step 3.
+
+```bash .env
+MIZANIYA_API_KEY=pk_test_your_key
+MIZANIYA_WEBHOOK_SECRET=
+```
+
+Copy this into `server.js`:
+
+```javascript server.js
+const crypto = require('node:crypto');
+const express = require('express');
+
+// The address of our test server. Every call in this guide starts with it.
+const API = 'https://api-dev.mizaniyapay.dz/accounts/v1';
+const SITE = 'http://localhost:3000';
+const { MIZANIYA_API_KEY, MIZANIYA_WEBHOOK_SECRET } = process.env;
+
+// Your sellers. Use your database instead
+const sellers = new Map([
+  ['usr_123', { name: 'Amine Benali', email: 'success@mizaniyapay.test', phone: '+213550123456', canReceive: false }],
+]);
+const processed = new Set(); // Webhooks already handled. Use your database instead
+const app = express();
+
+app.get('/', (req, res) => res.send('<a href="/connect/usr_123">Connect Amine</a>'));
+
+// 1. Ask for a link and send the seller to it
+app.get('/connect/:userId', async (req, res) => {
+  const seller = sellers.get(req.params.userId);
+  if (!seller) return res.sendStatus(404);
+
+  const response = await fetch(`${API}/onboarding/onboard`, {
     method: 'POST',
-    headers: {
-      'x-api-key': process.env.MIZANIYA_API_KEY,
-      'Content-Type': 'application/json',
-    },
+    headers: { 'x-api-key': MIZANIYA_API_KEY, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      name: 'Amine Benali',
-      email: 'success@mizaniyapay.test',
-      phoneNumber: '+213550123456',
-      returnUrl: 'https://shop.example.dz/connect/done',
-      failureUrl: 'https://shop.example.dz/connect/failed',
-      metadata: { userId: 'usr_123' },
+      name: seller.name,
+      email: seller.email,
+      phoneNumber: seller.phone,
+      returnUrl: `${SITE}/done`,
+      failureUrl: `${SITE}/failed`,
+      metadata: { userId: req.params.userId }, // We send it back in every webhook
     }),
-  },
-);
-const { data } = await res.json();
-```
-</CodeGroup>
+  });
+  const body = await response.json();
 
-<Tip>
-`success@mizaniyapay.test` is a [test value](/connected-accounts/testing/test-values). With a live key, send your user's real details. If your user already has a Mizaniya Pay account, use [Link an account](/connected-accounts/api-reference/link-account) instead.
-</Tip>
-
-## 2. Store the id and redirect your user
-
-```json
-{
-  "statusCode": 201,
-  "message": "Onboarding session created successfully",
-  "data": {
-    "mizaniyaId": "5500000007",
-    "onboardingUrl": "https://connect.mizaniyapay.com/onboarding?token=a3f1…",
-    "expiresAt": "2026-11-26T10:00:00.000Z"
+  if (!response.ok) {
+    console.error('Onboarding refused:', body.errorCode, body.message);
+    return res.status(502).send('Please try again later.');
   }
+
+  seller.mizaniyaId = body.data.mizaniyaId; // Keep it: this is where you send money later
+  console.log(`${seller.name} has the account ${seller.mizaniyaId}`);
+  res.redirect(body.data.onboardingUrl);
+});
+
+// 2. We call this address when the account changes
+app.post('/webhook', express.raw({ type: 'application/json' }), (req, res) => {
+  if (!isFromMizaniya(req)) return res.status(401).send('bad signature');
+
+  const event = JSON.parse(req.body.toString('utf8'));
+  if (event.event === 'account.updated' && !processed.has(event.deliveryId)) {
+    const { status, connectionStatus, metadata } = event.account;
+    const seller = sellers.get(metadata?.userId);
+    if (seller) {
+      seller.canReceive = status === 'approved' && connectionStatus === 'active';
+      console.log(`${seller.name}: ${status}. Can receive money: ${seller.canReceive ? 'yes' : 'no'}`);
+    }
+    processed.add(event.deliveryId);
+  }
+  res.sendStatus(200);
+});
+
+app.get('/done', (req, res) => res.send('Thank you. We will tell you when your account is approved.'));
+app.get('/failed', (req, res) => res.send('The link did not work. Please start again.'));
+
+function isFromMizaniya(req) {
+  const timestamp = req.get('X-Timestamp') ?? '';
+  const received = Buffer.from(req.get('X-Signature') ?? '');
+  const isRecent = Math.abs(Date.now() - Number(timestamp)) < 5 * 60 * 1000;
+
+  const expected = Buffer.from(
+    crypto.createHmac('sha256', MIZANIYA_WEBHOOK_SECRET)
+      .update(Buffer.concat([req.body, Buffer.from(timestamp)]))
+      .digest('hex'),
+  );
+  return isRecent && received.length === expected.length && crypto.timingSafeEqual(received, expected);
 }
+
+app.listen(3000, () => console.log(`Running on ${SITE}`));
 ```
+
+## 3. Connect your webhook
+
+We cannot send a webhook to `localhost`. Open a second terminal and create a temporary public address:
+
+```bash
+npx localtunnel --port 3000
+```
+
+It prints an address such as `https://blue-cat-12.loca.lt`. Then, in the portal:
+
+1. Open **Webhooks** → **Add webhook** and enter that address followed by `/webhook`, for example `https://blue-cat-12.loca.lt/webhook`.
+2. Click **Signature Secret Key** on the same page and copy the value into `.env`. It proves that a webhook really comes from us.
 
 <Note>
-Store the `mizaniyaId` with your user: every webhook refers to it. The `onboardingUrl` is valid until `expiresAt` (24 hours). Redirect your user straight away.
+You have one webhook for all products. If you already added it for the Payment Gateway, keep it and use the same secret.
 </Note>
 
-## 3. Your user finishes the onboarding
 
-On our hosted page they enter the 6-digit code we emailed them, then their KYB: NIF, NIN, RIB and, depending on their business category, both sides of the commercial register (`rc`) or their auto-entrepreneur card (`auto`). In test mode the code is `000000` and the NIN is `000000000000000000` (see [test values](/connected-accounts/testing/test-values)).
+Start your server in the first terminal:
 
-When they're done, we send them to your `returnUrl`. If the link expired or their details are already taken, we send them to your `failureUrl`.
+```bash
+node --env-file=.env server.js
+```
 
-## 4. Receive the webhook
+## 4. Finish the onboarding as Amine
 
-After the KYB submit, the account becomes `pending_approval` and you receive `account.updated`. [Verify the signature](/connected-accounts/webhooks/verify-signature) and process each `deliveryId` once.
+Open [http://localhost:3000](http://localhost:3000) and click **Connect Amine**. On our page, enter these test values:
 
-## 5. Follow the review
+| Field | Value |
+|---|---|
+| Code from the email | `000000` |
+| NIN | `000000000000000000` (18 zeros) |
+| NIF and RIB | Any valid number |
+| Documents | Any file |
 
-Mizaniya Pay approves or rejects the account, and you get `account.updated` again. In test mode, trigger the review yourself with the [test helpers](/connected-accounts/api-reference/test-approve).
+Your terminal prints:
 
-<Tip>
-Don't treat the redirect to `returnUrl` as proof of anything: rely on the webhook. An account is ready only when `status` is `approved` and `connectionStatus` is `active`.
-</Tip>
+```text
+Amine Benali has the account 5500000007
+Amine Benali: pending_approval. Can receive money: no
+```
+
+## 5. Approve the account
+
+In live mode, our team checks the details. In test mode, you approve the account yourself. Replace `5500000007` with the number your terminal printed.
+
+```bash
+export MIZANIYA_API_KEY="pk_test_your_key"
+
+curl -X POST "https://api-dev.mizaniyapay.dz/accounts/v1/test/5500000007/approve" \
+  -H "x-api-key: $MIZANIYA_API_KEY"
+```
+
+Your terminal prints:
+
+```text
+Amine Benali: approved. Can receive money: yes
+```
+
+Amine is ready.
+
+<Card title="Next: send Amine a share of a payment" icon="arrow-right" href="/connected-accounts/transfers/quickstart" horizontal>
+  Use the account number you just got.
+</Card>
+
+## Common situations
+
+<AccordionGroup>
+<Accordion title="The seller already has a Mizaniya Pay account">
+
+`/onboard` answers `409 CONNECTED_ACCOUNT409_DUPLICATE_FIELDS`. Ask the seller for their Mizaniya ID and call [Link an account](/connected-accounts/api-reference/link-account) instead. The rest of this guide stays the same.
+
+</Accordion>
+<Accordion title="The account is rejected">
+
+The webhook has `status: rejected` and a `rejectionReason`. Call [Link an account](/connected-accounts/api-reference/link-account) with the seller's `mizaniyaId` and send them to the new link. They see the reason and correct their details.
+
+</Accordion>
+<Accordion title="The seller closed the page">
+
+The link works for 24 hours. After that, call `/onboard` again to get a new link for the same account.
+
+</Accordion>
+<Accordion title="I want to test an error">
+
+Use one of the other [test values](/connected-accounts/testing/test-values), such as `duplicate-email@mizaniyapay.test`.
+
+</Accordion>
+</AccordionGroup>
+
+## Let your AI agent do it
+
+<Prompt description="Connect my users to Mizaniya Pay." actions={["copy", "cursor"]}>
+Add Mizaniya Pay connected accounts to this project, so that my users can receive money.
+
+Read these pages first:
+- https://docs.mizaniyapay.dz/connected-accounts/quickstart.md
+- https://docs.mizaniyapay.dz/connected-accounts/api-reference/create-account.md
+- https://docs.mizaniyapay.dz/connected-accounts/api-reference/link-account.md
+- https://docs.mizaniyapay.dz/connected-accounts/webhooks/overview.md
+
+Rules:
+- Follow the language, framework and style already used in this project.
+- Call the API only from the server. Read the API key and the webhook secret from environment variables. Never write them in the code or show them.
+- Store the mizaniyaId with the user, and send my own user id in metadata.
+- If /onboard answers CONNECTED_ACCOUNT409_DUPLICATE_FIELDS, ask the user for their Mizaniya ID and use /link-existing-account.
+- Verify the webhook signature on the raw body, reject timestamps older than 5 minutes, and handle each deliveryId once.
+- A user can receive money only when status is approved and connectionStatus is active. Never trust the redirect to returnUrl.
+
+Add tests for a valid webhook, a bad signature, a rejected account and a suspended account. Then tell me which values to put in the environment and which webhook address to enter in the portal.
+</Prompt>

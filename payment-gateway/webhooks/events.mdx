@@ -11,10 +11,16 @@ description: "The events we send and what to do for each."
 | `payment.canceled` | Payer canceled. | Yes |
 | `payment.abandoned` | Payer left the checkout. | Yes |
 | `payment.processing` | Being confirmed with the bank: hold the order. | No |
+| `payment.transfers.settled` | The [transfers](/connected-accounts/transfers/overview) of the payment were paid to the connected accounts. | Yes |
+| `payment.transfers.failed` | The transfers were not paid. See `reason`. | Yes |
 
 <Warning>
 Only `payment.succeeded` means you have been paid. On `payment.processing`, hold the order: the card may already be charged, and it always ends in `success` or `failed`.
 </Warning>
+
+<Info>
+The two transfers events come after `payment.succeeded`, only for a live payment with transfers.
+</Info>
 
 <Info>
 A card declined with attempts left sends **no** webhook: the payment returns to `created`. After the 3rd failed card, it becomes `failed` and one `payment.failed` is sent.

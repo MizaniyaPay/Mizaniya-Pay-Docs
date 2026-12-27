@@ -1,25 +1,39 @@
 ---
-title: "Test mode"
-description: "Integrate safely with a pk_test key. No card is charged and no money moves."
+title: "Test mode, cards and OTP codes"
+sidebarTitle: "Test mode and cards"
+description: "Try every payment result with a pk_test key. No card is charged and no money moves."
 ---
 
-Test and live use the same [base URL](/base-urls). The key decides the mode: with a `pk_test_…` key, no card is ever charged and no money moves (`settledAt` stays `null`). Statuses, webhooks, receipts and fees behave like live.
+Use a `pk_test_…` key. Everything else works like live: same address, statuses, webhooks, receipts and fees. Only `settledAt` stays `null`, because no money moves.
 
-<Steps>
-  <Step title="Use your test key">
-    Send `pk_test_…` in the `x-api-key` header.
-  </Step>
-  <Step title="Pay with a test card">
-    Use one of the [test cards](/payment-gateway/testing/test-cards-and-otp#test-cards). Any name, any future expiry (e.g. `12/30`) and any CVV (e.g. `123`).
-  </Step>
-  <Step title="Enter a test OTP">
-    `123456` succeeds. Any other code is wrong.
-  </Step>
-  <Step title="Check your webhook">
-    Confirm your endpoint verifies the signature and handles each event once.
-  </Step>
-</Steps>
+## Test cards
 
-<Tip>
-Before going live, test every outcome: success, declined, insufficient funds, expired card, wrong OTP, and card network unavailable.
-</Tip>
+Any name, any future expiry date (`12/30`) and any CVV (`123`).
+
+| Card number | When | Result |
+|---|---|---|
+| `4111 1111 1111 1111` | After OTP | `success` (any other valid card too) |
+| `4000 0000 0000 0002` | After OTP | `CARD400_DECLINED` |
+| `4000 0000 0000 9995` | After OTP | `CARD400_INSUFFICIENT_FUNDS` |
+| `4000 0000 0000 0069` | After OTP | `CARD400_EXPIRED` |
+| `4000 0000 0000 0119` | Card entry | `SATIM503_UNAVAILABLE` |
+| `4000 0000 0000 0127` | Card entry | `SATIM503_UNAVAILABLE` |
+
+## Test OTP codes
+
+| Code | Result |
+|---|---|
+| `123456` | Correct → `success` |
+| Any other code | Wrong → `OTP400_INVALID` |
+
+## Retries and webhooks
+
+Each failed card uses one of the 3 attempts. The payment returns to `created` with **no webhook**. After the 3rd failure it becomes `failed` and one `payment.failed` is sent.
+
+## Test before going live
+
+- A success, a declined card and a card without enough money
+- A wrong OTP
+- Three failed cards
+- An expired payment: wait 15 minutes
+- The card network being unavailable

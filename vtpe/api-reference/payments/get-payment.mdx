@@ -77,7 +77,7 @@ Additional payment details. Each item contains:
 
 <ResponseField name="transfers" type="array">
 
-Parts of `total_amount` that VTPE credits to connected accounts of your merchant when the payment succeeds. Only send it when you have transfers, and **omit the field otherwise**: an empty array is refused and the payment does not start. Accepted only on a VTPE that charges into the Mizaniya Pay SATIM account. Each item:
+Parts of `total_amount` that VTPE credits to connected accounts of your merchant when the payment succeeds. Only send it when you have transfers, and **omit the field otherwise**: an empty array is refused and the payment does not start. Use a VTPE that pays into **My Balance**: on a VTPE that charges your own SATIM account, transfers are not paid. Each item:
 
 * `destination`: the connected account Mizaniya id, `55` followed by 8 digits.
 * `type`: `fixed` or `percentage`.
@@ -85,7 +85,7 @@ Parts of `total_amount` that VTPE credits to connected accounts of your merchant
 
 </ResponseField>
 
-Rules: 1 to 20 items, one per destination, and the transfers add up to at most `total_amount`. The rest stays with your merchant. See [Transfers](/vtpe/concepts/transfers).
+Rules: 1 to 20 items, one per destination, and the transfers add up to at most `total_amount`. The rest stays with your merchant. See [Transfers](/connected-accounts/transfers/overview).
 
 ```json
 {

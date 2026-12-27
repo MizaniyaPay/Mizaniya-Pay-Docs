@@ -1,0 +1,53 @@
+/* Animated diagrams (snippets/flow-player.jsx) and contact rows (snippets/copy-contact.jsx) */
+.mp-flow, .mp-contact {
+  --mp-bg: #ffffff; --mp-soft: #f4f7f9; --mp-line: #d5dde3; --mp-text: #17242d; --mp-muted: #566571;
+  --mp-brand: #2f769d; --mp-good: #1f7a4d; --mp-bad: #b3362b; --mp-hold: #9a6200;
+  border: 1px solid var(--mp-line); border-radius: 14px; background: var(--mp-bg); color: var(--mp-text);
+  margin: 1.25rem 0; font-size: 14px;
+}
+.dark .mp-flow, .dark .mp-contact {
+  --mp-bg: #10181d; --mp-soft: #18242b; --mp-line: #31414b; --mp-text: #e8eef2; --mp-muted: #a3b1bb;
+  --mp-brand: #6db4dc; --mp-good: #5fc493; --mp-bad: #f0857b; --mp-hold: #e5b052;
+}
+.mp-flow { padding: 14px; }
+.mp-flow p, .mp-contact p { margin: 0; }
+.mp-flow button, .mp-contact button, .mp-contact a {
+  border: 1px solid var(--mp-line); border-radius: 8px; padding: 6px 12px; background: var(--mp-bg);
+  color: var(--mp-text); font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none;
+}
+.mp-flow button:hover:not(:disabled), .mp-contact button:hover, .mp-contact a:hover { border-color: var(--mp-brand); }
+.mp-flow button:focus-visible, .mp-contact button:focus-visible, .mp-contact a:focus-visible { outline: 2px solid var(--mp-brand); outline-offset: 2px; }
+.mp-flow button:disabled { opacity: .45; cursor: default; }
+.mp-flow-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.mp-flow-tabs button[aria-pressed="true"] { border-color: var(--mp-brand); color: var(--mp-brand); background: var(--mp-soft); }
+.mp-flow-canvas { overflow-x: auto; margin: 14px 0; }
+.mp-flow-canvas svg { display: block; width: 100%; min-width: 560px; height: auto; }
+.mp-flow-edge { fill: none; stroke: var(--mp-line); stroke-width: 1.6; }
+.mp-flow-tip { fill: var(--mp-line); }
+.mp-flow-edge-on { fill: none; stroke: var(--mp-brand); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; animation: mp-draw .8s ease-out both; }
+@keyframes mp-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.mp-flow-node rect { fill: var(--mp-bg); stroke: var(--mp-line); stroke-width: 1.6; transition: fill .3s, stroke .3s; }
+.mp-flow-node text { fill: var(--mp-muted); font-size: 16px; font-weight: 500; text-anchor: middle; transition: fill .3s; }
+.mp-flow-node .mp-flow-sub { font-size: 13.5px; font-weight: 400; }
+.mp-flow-node { --mp-tone: var(--mp-brand); }
+.mp-flow-node.mp-good { --mp-tone: var(--mp-good); }
+.mp-flow-node.mp-bad { --mp-tone: var(--mp-bad); }
+.mp-flow-node.mp-hold { --mp-tone: var(--mp-hold); }
+.mp-flow-node.mp-seen rect { stroke: var(--mp-tone); }
+.mp-flow-node.mp-seen text { fill: var(--mp-text); }
+.mp-flow-node.mp-on rect { fill: var(--mp-tone); stroke: var(--mp-tone); }
+.mp-flow-node.mp-on text { fill: var(--mp-bg); }
+.mp-flow-caption { background: var(--mp-soft); border-radius: 10px; padding: 12px 14px; min-height: 88px; line-height: 1.5; }
+.mp-flow-controls { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.mp-flow-controls span { margin-left: auto; color: var(--mp-muted); font-variant-numeric: tabular-nums; }
+.mp-flow-controls .mp-flow-play { min-width: 76px; border-color: var(--mp-brand); color: var(--mp-brand); }
+.mp-contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; }
+.mp-contact p:first-child { color: var(--mp-muted); }
+.mp-contact .mp-contact-value { font-size: 17px; font-weight: 600; overflow-wrap: anywhere; user-select: all; }
+.mp-contact-actions { display: flex; gap: 8px; }
+.mp-contact-actions button { min-width: 84px; }
+@media (prefers-reduced-motion: reduce) {
+  .mp-flow-edge-on { animation: none; }
+  .mp-flow-node rect, .mp-flow-node text { transition: none; }
+}
+@media (max-width: 640px) { .mp-flow-caption { min-height: 128px; } }

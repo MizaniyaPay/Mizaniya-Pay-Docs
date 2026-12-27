@@ -3,7 +3,9 @@ title: "Webhooks"
 description: "Get notified when a connected account or your connection to it changes. No polling needed."
 ---
 
-When something you must act on happens to a connected account, we `POST` an `account.updated` event to every webhook of yours subscribed to it. Create webhooks in your merchant dashboard: a name, a URL, the events (or all of them), and a signing secret generated for you.
+When something you must act on happens to a connected account, we `POST` an `account.updated` event to your webhook URL. In the Partner Portal, open **Webhooks** to set the URL and to copy the **Signature Secret Key**.
+
+You have **one** webhook URL for all products. It also receives payment events, so check `event` and answer `2xx` to the ones you do not use.
 
 ## What we send
 

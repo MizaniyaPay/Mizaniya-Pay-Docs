@@ -3,6 +3,8 @@ title: "Statuses"
 description: "The account status, your connection status, and what to do in each."
 ---
 
+import { FlowPlayer } from "/snippets/flow-player.jsx";
+
 Every webhook and response carries two statuses:
 
 - `status`: the **account**, set by the onboarding and by Mizaniya Pay's review. It's the same for every merchant.
@@ -14,16 +16,53 @@ An account is ready for you only when `status` is `approved` **and** `connection
 
 ## Account status
 
-```mermaid
-stateDiagram-v2
-    [*] --> pending_kyb
-    pending_kyb --> pending_approval: KYB submitted
-    pending_approval --> approved: Mizaniya Pay approves
-    pending_approval --> rejected: Mizaniya Pay rejects
-    rejected --> pending_approval: KYB resubmitted
-    approved --> suspended: Mizaniya Pay suspends
-    suspended --> approved: Mizaniya Pay reactivates
-```
+<FlowPlayer
+  label="How a connected account moves from one status to the next"
+  width={760}
+  height={220}
+  nodes={[
+    { id: "kyb", text: "pending_kyb", x: 10, y: 90, w: 140, kind: "live" },
+    { id: "review", text: "pending_approval", x: 220, y: 90, w: 160, kind: "hold" },
+    { id: "approved", text: "approved", x: 460, y: 30, w: 120, kind: "good" },
+    { id: "rejected", text: "rejected", x: 460, y: 160, w: 120, kind: "bad" },
+    { id: "suspended", text: "suspended", x: 640, y: 30, w: 115, kind: "bad" },
+  ]}
+  edges={[
+    { id: "submit", d: "M150 110H216" },
+    { id: "approve", d: "M380 104C420 104 420 50 456 50" },
+    { id: "reject", d: "M380 116C420 116 420 174 456 174" },
+    { id: "resubmit", d: "M460 188C300 200 300 170 300 134" },
+    { id: "suspend", d: "M580 44H636" },
+    { id: "reactivate", d: "M640 58H584" },
+  ]}
+  scenarios={[
+    {
+      name: "Approved",
+      steps: [
+        { node: "kyb", title: "You asked for an onboarding link", text: "Your user has not sent their business details yet." },
+        { node: "review", edge: "submit", title: "Your user sent their details", text: "We are checking them. Wait." },
+        { node: "approved", edge: "approve", title: "We approved the account", text: "If connectionStatus is active, you can send it money." },
+      ],
+    },
+    {
+      name: "Rejected, then corrected",
+      steps: [
+        { node: "review", title: "We are checking the details", text: "Wait." },
+        { node: "rejected", edge: "reject", title: "Something is wrong", text: "rejectionReason says what. Call Link an account with the mizaniyaId and send your user to the new link." },
+        { node: "review", edge: "resubmit", title: "Your user corrected the details", text: "We check them again." },
+        { node: "approved", edge: "approve", title: "We approved the account", text: "If connectionStatus is active, you can send it money." },
+      ],
+    },
+    {
+      name: "Suspended",
+      steps: [
+        { node: "approved", title: "The account is working", text: "It can receive money." },
+        { node: "suspended", edge: "suspend", title: "We blocked the account", text: "Stop using it. New transfers to it are refused." },
+        { node: "approved", edge: "reactivate", title: "We unblocked the account", text: "It can receive money again." },
+      ],
+    },
+  ]}
+/>
 
 | Status | What it means | What you do |
 |---|---|---|

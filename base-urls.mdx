@@ -1,10 +1,17 @@
 ---
 title: "Base URL and keys"
 sidebarTitle: "Base URL and keys"
-description: "One base URL for every Mizaniya Pay product, which key to send, and how to try a call from these docs."
+description: "The address you call, which key to send, and how to try a call from these docs."
 ---
 
-Every product uses the same base URL.
+The **base URL** is the first part of every address you call. It chooses the server. The **path** after it chooses the action.
+
+```text
+https://api-dev.mizaniyapay.dz/gateway/v1/payments
+└──────── base URL ──────────┘└────── path ──────┘
+```
+
+This example registers a payment. You use the same base URL for every product: only the path changes.
 
 | Environment | Base URL | Status |
 |---|---|---|

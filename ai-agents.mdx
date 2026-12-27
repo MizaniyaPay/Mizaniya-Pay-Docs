@@ -1,0 +1,56 @@
+---
+title: "Use these docs with an AI agent"
+sidebarTitle: "AI agents"
+description: "Copy a prompt into Claude, Cursor or ChatGPT, and let it write the integration."
+---
+
+Open your project in your AI agent, choose what you want to build, copy the prompt and paste it.
+
+<CardGroup cols={2}>
+  <Card title="Take card payments" icon="credit-card" href="/payment-gateway/quickstart#let-your-ai-agent-do-it">
+    Payment, webhook and order.
+  </Card>
+  <Card title="Connect my sellers" icon="users" href="/connected-accounts/quickstart#let-your-ai-agent-do-it">
+    Onboarding link and account status.
+  </Card>
+  <Card title="Share a payment" icon="arrows-split-up-and-left" href="/connected-accounts/transfers/quickstart#let-your-ai-agent-do-it">
+    Transfers to connected accounts.
+  </Card>
+  <Card title="Add VTPE" icon="store" href="#vtpe-and-dynamic-qr">
+    Product information, webhooks and QR codes.
+  </Card>
+</CardGroup>
+
+## VTPE and Dynamic QR
+
+<Prompt description="Add Mizaniya Pay VTPE to my project." actions={["copy", "cursor"]}>
+Add Mizaniya Pay VTPE to this project.
+
+Read these pages first:
+- https://docs.mizaniyapay.dz/vtpe/quickstart.md
+- https://docs.mizaniyapay.dz/vtpe/api-reference/payments/get-payment.md
+- https://docs.mizaniyapay.dz/vtpe/concepts/webhooks.md
+- https://docs.mizaniyapay.dz/vtpe/guides/webhook-security.md
+- https://docs.mizaniyapay.dz/dynamic-qr/index.md (only if I need a QR code for each order)
+
+Rules:
+- Follow the language, framework and style already used in this project.
+- Amounts are in DZD, not centimes.
+- Read the API secret and the HMAC secret from environment variables. Never write them in the code or show them.
+- Build the product information endpoint that VTPE calls, and return the documented errors for an unknown or already paid reference.
+- Verify the webhook signature on the raw body. Mark the order as paid only on payment.success, once.
+
+Add tests for an unknown reference, an already paid order, a bad signature and a repeated webhook. Then tell me which two addresses to enter in the portal.
+</Prompt>
+
+## Give your agent any page
+
+- **One page:** use the **Copy page** menu at the top of the page, or add `.md` to its address.
+- **The list of pages:** [docs.mizaniyapay.dz/llms.txt](https://docs.mizaniyapay.dz/llms.txt)
+- **All pages in one file:** [docs.mizaniyapay.dz/llms-full.txt](https://docs.mizaniyapay.dz/llms-full.txt)
+
+## Stay safe
+
+- Do not paste a live key or a secret into a chat. Keep them in a `.env` file.
+- Work with a `pk_test_…` key until everything passes.
+- Read the code before you publish it, above all the signature check and the place where the order becomes paid.

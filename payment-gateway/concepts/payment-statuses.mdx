@@ -1,44 +1,173 @@
 ---
 title: "Payment statuses"
-description: "Lifecycle of a payment and what to do in each status."
+description: "What each status means, what the customer sees, and what your server should do."
 ---
 
+import { FlowPlayer } from "/snippets/flow-player.jsx";
+
 <Warning>
-Only `success` means you have been paid. Once a payment reaches a final status it never changes again.
+Only `success` means you have been paid.
 </Warning>
 
-## Lifecycle
+## Watch a payment
 
-```mermaid
-stateDiagram-v2
-    [*] --> created
-    created --> pending_payment: card submitted
-    pending_payment --> awaiting_otp
-    awaiting_otp --> processing: OTP OK
-    processing --> success
-    processing --> failed
-    pending_payment --> created: card declined, attempts left
-    awaiting_otp --> created: card declined, attempts left
-    created --> failed: no attempts left
-    created --> expired: window elapsed (15 min)
-    created --> canceled: payer cancels
-    created --> abandoned: payer leaves
-```
+Choose a situation to see how the status changes.
 
-## What to do in each status
+<FlowPlayer
+  label="How a payment moves from one status to the next"
+  width={910}
+  height={300}
+  nodes={[
+    { id: "created", text: "created", x: 10, y: 80, w: 130, kind: "live" },
+    { id: "pending", text: "pending_payment", x: 200, y: 80, w: 150, kind: "live" },
+    { id: "otp", text: "awaiting_otp", x: 410, y: 80, w: 130, kind: "live" },
+    { id: "processing", text: "processing", x: 600, y: 150, w: 130, kind: "hold" },
+    { id: "success", text: "success", x: 780, y: 80, w: 120, kind: "good" },
+    { id: "failed", text: "failed", x: 780, y: 235, w: 120, kind: "bad" },
+    { id: "expired", text: "expired", x: 10, y: 235, w: 110, kind: "bad" },
+    { id: "canceled", text: "canceled", x: 140, y: 235, w: 110, kind: "bad" },
+    { id: "abandoned", text: "abandoned", x: 270, y: 235, w: 110, kind: "bad" },
+  ]}
+  edges={[
+    { id: "created-pending", d: "M140 100H196" },
+    { id: "pending-otp", d: "M350 100H406" },
+    { id: "otp-success", d: "M540 94H776" },
+    { id: "otp-processing", d: "M540 108C575 108 565 170 596 170" },
+    { id: "processing-success", d: "M730 164C760 164 740 110 776 108" },
+    { id: "processing-failed", d: "M730 178C760 178 740 248 776 248" },
+    { id: "otp-failed", d: "M475 120C475 230 560 262 776 262" },
+    { id: "otp-created", d: "M475 80C475 10 75 10 75 76" },
+    { id: "created-expired", d: "M55 120V231" },
+    { id: "created-canceled", d: "M85 120C85 190 195 170 195 231" },
+    { id: "created-abandoned", d: "M110 120C110 180 325 160 325 231" },
+  ]}
+  scenarios={[
+    {
+      name: "Paid",
+      steps: [
+        { node: "created", title: "You registered the payment", text: "The customer has not entered a card yet. Send them to the checkoutUrl." },
+        { node: "pending", edge: "created-pending", title: "The customer entered a card", text: "We are asking the bank. Wait." },
+        { node: "otp", edge: "pending-otp", title: "The bank sent an SMS code", text: "The customer is typing it. Wait." },
+        { node: "success", edge: "otp-success", title: "You are paid", text: "We send payment.succeeded. Ship the order." },
+      ],
+    },
+    {
+      name: "Card declined, then paid",
+      steps: [
+        { node: "otp", title: "The customer entered a card and a code", text: "The bank is about to answer." },
+        { node: "created", edge: "otp-created", title: "The bank declined the card", text: "The payment goes back to created and we send no webhook. The customer can try another card, 3 in total." },
+        { node: "pending", edge: "created-pending", title: "The customer entered another card", text: "Wait." },
+        { node: "otp", edge: "pending-otp", title: "The bank sent a new code", text: "Wait." },
+        { node: "success", edge: "otp-success", title: "You are paid", text: "We send payment.succeeded. Ship the order." },
+      ],
+    },
+    {
+      name: "The bank is slow",
+      steps: [
+        { node: "otp", title: "The customer entered the code", text: "The bank does not give a clear answer." },
+        { node: "processing", edge: "otp-processing", title: "We are checking with the bank", text: "We send payment.processing. The card may already be charged, so hold the order: do not ship it, and do not ask for a new payment." },
+        { node: "success", edge: "processing-success", title: "The bank confirmed", text: "We send payment.succeeded. Ship the order. If the bank had refused, the payment would become failed." },
+      ],
+    },
+    {
+      name: "Three cards declined",
+      steps: [
+        { node: "created", title: "Two cards were already declined", text: "The customer has one attempt left." },
+        { node: "pending", edge: "created-pending", title: "The customer entered a third card", text: "Wait." },
+        { node: "otp", edge: "pending-otp", title: "The bank sent a code", text: "Wait." },
+        { node: "failed", edge: "otp-failed", title: "The third card was declined", text: "We send payment.failed. This payment is finished. Register a new one if the customer wants to try again." },
+      ],
+    },
+    {
+      name: "The customer cancels",
+      steps: [
+        { node: "created", title: "The customer is on the payment page", text: "They have not paid yet." },
+        { node: "canceled", edge: "created-canceled", title: "They clicked Cancel", text: "We send payment.canceled. You are not paid. Release the order." },
+      ],
+    },
+    {
+      name: "Time runs out",
+      steps: [
+        { node: "created", title: "The customer has 15 minutes", text: "The time starts when you register the payment." },
+        { node: "expired", edge: "created-expired", title: "15 minutes passed", text: "We send payment.expired. You are not paid. Register a new payment if the customer comes back." },
+      ],
+    },
+  ]}
+/>
 
-| Status | Final | What you do |
-|---|---|---|
-| `created` | No | Wait. If the last card was declined, `error` says why and the payer can retry. |
-| `pending_payment` | No | Wait: card submitted. |
-| `awaiting_otp` | No | Wait: payer is typing the bank code. |
-| `processing` | No | **Hold the order.** The card may already be charged. It always ends in `success` or `failed`. |
-| `success` | Yes | Paid: fulfil the order. |
-| `failed` | Yes | Not paid. See `error.code`. Retry with a new payment. |
-| `expired` | Yes | Window closed. Register a new payment if needed. |
-| `canceled` | Yes | The payer canceled on the checkout page. Not paid. |
-| `abandoned` | Yes | The payer left the checkout page. Not paid. |
+The diagram shows the usual paths. A payment can also expire or be abandoned while the customer is entering the card or the code.
 
-<Info>
-The payer gets 3 card attempts per payment, each with 3 OTP tries.
-</Info>
+## In progress
+
+The payment is not finished. Do not ship, and do not cancel the order yet.
+
+### `created`
+
+You registered the payment, or a card was declined and the customer can try again.
+
+- **The customer sees:** the card form. After a declined card, they also see why.
+- **You do:** wait. If a card was declined, `error` says why.
+- **Webhook:** none.
+
+### `pending_payment`
+
+The customer sent their card details and we are asking the bank. This usually lasts a few seconds.
+
+- **The customer sees:** a loading page.
+- **You do:** wait.
+- **Webhook:** none.
+
+### `awaiting_otp`
+
+The bank sent a code to the customer by SMS. The customer has 3 tries to enter it.
+
+- **The customer sees:** the code form.
+- **You do:** wait.
+- **Webhook:** none.
+
+### `processing`
+
+We do not know the bank's answer yet, for example because the connection was cut. **The card may already be charged.** We keep checking until the payment becomes `success` or `failed`. It never expires.
+
+- **The customer sees:** that the payment is being confirmed.
+- **You do:** hold the order. Do not ship it, and do not ask the customer to pay again.
+- **Webhook:** `payment.processing`.
+
+## Finished
+
+These statuses do not change.
+
+### `success`
+
+The bank confirmed the payment and the card was charged.
+
+- **You do:** ship the order.
+- **Webhook:** `payment.succeeded`.
+
+### `failed`
+
+The payment did not go through: 3 cards were declined, or the bank refused after `processing`.
+
+- **You do:** show the reason in `error.code`. See the [messages to show](/payment-gateway/errors/payment-failure-codes). To try again, register a new payment with a new `reference`.
+- **Webhook:** `payment.failed`.
+
+### `expired`
+
+The customer did not pay within 15 minutes.
+
+- **You do:** release the order, or register a new payment.
+- **Webhook:** `payment.expired`.
+
+### `canceled`
+
+The customer cancelled on the payment page.
+
+- **You do:** release the order.
+- **Webhook:** `payment.canceled`.
+
+### `abandoned`
+
+The customer left the payment page without paying.
+
+- **You do:** release the order, or remind the customer with a new payment.
+- **Webhook:** `payment.abandoned`.

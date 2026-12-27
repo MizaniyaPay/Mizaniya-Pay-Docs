@@ -1,0 +1,111 @@
+---
+title: "Transfer rules, statuses and errors"
+sidebarTitle: "Rules, statuses, errors"
+description: "The exact limits, rounding, webhooks and error codes of transfers."
+---
+
+## A transfer line
+
+`transfers` is a list of 1 to 20 lines. Leave the field out when you have none.
+
+<Tabs>
+<Tab title="Payment Gateway (centimes)">
+
+| Field | Rules |
+|---|---|
+| `destination` | The account number: `55` followed by 8 digits. One line per account. |
+| `type` | `fixed` or `percentage` |
+| `value` | `fixed`: whole centimes, at least `1`. `percentage`: from `0.01` to `100`, at most two decimals. |
+
+```json
+{
+  "amount": 1500000,
+  "currency": "DZD",
+  "reference": "COMMANDE-2024-8757",
+  "transfers": [
+    { "destination": "5500000042", "type": "fixed", "value": 50000 },
+    { "destination": "5500000043", "type": "percentage", "value": 12.5 }
+  ]
+}
+```
+
+The first account receives 500 DA (`50000`), the second 1,875 DA (`187500`), and you keep 12,625 DA.
+
+</Tab>
+<Tab title="VTPE and Dynamic QR (DZD)">
+
+| Field | Rules |
+|---|---|
+| `destination` | The account number: `55` followed by 8 digits. One line per account. |
+| `type` | `fixed` or `percentage` |
+| `value` | `fixed`: a DZD amount, at least `0.01`, at most two decimals. `percentage`: from `0.01` to `100`, at most two decimals. |
+
+```json
+{
+  "reference": "ORD-2024-001",
+  "total_amount": 5000.00,
+  "currency": "DZD",
+  "transfers": [
+    { "destination": "5500000042", "type": "fixed", "value": 500 },
+    { "destination": "5500000043", "type": "percentage", "value": 12.5 }
+  ]
+}
+```
+
+The first account receives 500 DA, the second 625 DA, and the merchant keeps 3,875 DA.
+
+Dynamic QR uses `amount` instead of `total_amount`.
+
+</Tab>
+</Tabs>
+
+## How we calculate
+
+- A percentage is taken from the amount **before** the gateway fee.
+- The result is rounded down to the centime, and must be at least one centime.
+- All lines together must not be more than the amount. You keep the rest.
+
+## Which accounts can receive
+
+| Check | Needed |
+|---|---|
+| Account `status` | `approved` |
+| Your `connectionStatus` | `active` |
+| Environment | A test key sends to test accounts, a live key to live accounts |
+
+We check this when you create the payment. If one account cannot receive, the whole request is refused and no payment is created.
+
+## Statuses
+
+Each line has its own `status` in the payment and in the webhooks.
+
+| Status | Meaning |
+|---|---|
+| `pending` | The transfer is not paid yet. In test mode it stays `pending`, because no money moves. |
+| `settled` | The connected account received the money. |
+| `failed` | The connected account received nothing. |
+
+## Webhooks
+
+| Event | When |
+|---|---|
+| `payment.succeeded` (Payment Gateway) or `payment.success` (VTPE) | The customer paid. The transfers are usually still `pending`. |
+| `payment.transfers.settled` | All transfers were paid. |
+| `payment.transfers.failed` | The transfers were not paid. `reason` says why. |
+
+| `reason` | Meaning |
+|---|---|
+| `settlement_failed` | The customer paid, but sharing the money failed. Our team follows it up. |
+| `merchant_satim_account` | The payment went to your own SATIM account, so we could not share it. |
+
+Events can arrive in a different order. You do not receive the two transfers events in test mode.
+
+## Errors
+
+| HTTP | errorCode | Cause |
+|---|---|---|
+| 422 | `PAYMENT422_TRANSFERS_INVALID` | A line is wrong, an account appears twice, or the total is more than the amount. See `details.reason`. |
+| 422 | `PAYMENT422_TRANSFER_DESTINATION_INVALID` | An account is not approved or not connected to you. See `details.destination`. |
+| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | Transfers are not available for this payment. |
+
+For VTPE, these errors stop the payment of that product before the customer pays.
