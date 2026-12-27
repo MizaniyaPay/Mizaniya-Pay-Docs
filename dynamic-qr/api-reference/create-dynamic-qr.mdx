@@ -37,7 +37,7 @@ Send the headers from [Authentication](/dynamic-qr/authentication), with `Conten
 </ParamField>
 
 <ParamField body="transfers" type="object[]">
-  Parts of `amount` credited to connected accounts of your merchant when the payment succeeds. The merchant keeps the rest. 1 to 20 lines, one per destination, adding up to at most `amount`. Accepted only on a VTPE that charges into the Mizaniya Pay SATIM account. Omit the field when you have no transfers.
+  Parts of `amount` credited to connected accounts of your merchant when the payment succeeds. The merchant keeps the rest. 1 to 20 lines, one per destination, adding up to at most `amount`. Use a VTPE that pays into **My Balance**: on a VTPE that charges your own SATIM account, transfers are not paid. Omit the field when you have no transfers.
 
   <Expandable title="Transfer line">
     <ParamField body="transfers[].destination" type="string" required>

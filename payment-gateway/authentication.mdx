@@ -17,7 +17,12 @@ Content-Type: application/json
 | `pk_test_…` | Test mode. No card is charged and no money moves. |
 | `pk_live_…` | Live payments. |
 
-Create keys in your merchant dashboard. A new key must be approved before it works.
+Create keys in the Partner Portal, under **API Keys Management**.
+
+| Where the money goes | When the key works |
+|---|---|
+| **My Balance**, or a bank account you already set up | Immediately, in test and in live |
+| **New Bank Account** | After we approve it, because we must first set up your own SATIM account |
 
 <Warning>
 Keep your API key on your server. Never put it in a web page or a mobile app.
@@ -34,4 +39,4 @@ Keep your API key on your server. Never put it in a web page or a mobile app.
 
 ## Webhook secret
 
-The webhook signing secret is separate from your API key. Set it in the dashboard API settings. See [Verify the signature](/payment-gateway/webhooks/verify-signature).
+The webhook signing secret is separate from your API key. Find it in the Partner Portal, in **Webhooks** → **Signature Secret Key**. See [Verify the signature](/payment-gateway/webhooks/verify-signature).

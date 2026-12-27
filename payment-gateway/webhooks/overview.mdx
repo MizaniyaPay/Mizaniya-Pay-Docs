@@ -3,7 +3,9 @@ title: "Webhooks"
 description: "Get notified when a payment reaches a status you must act on. No polling needed."
 ---
 
-When a payment reaches a status you must act on, we `POST` to your webhook URL with `?reference=…` appended. Set the URL and the signing secret in the dashboard API settings.
+When a payment reaches a status you must act on, we `POST` to your webhook URL with `?reference=…` appended. In the Partner Portal, open **Webhooks** to set the URL and to copy the **Signature Secret Key**.
+
+You have **one** webhook URL for all products. It also receives [VTPE](/vtpe/concepts/webhooks) and [Connected Accounts](/connected-accounts/webhooks/overview) events, so check `event` and answer `2xx` to the ones you do not use.
 
 ## What we send
 

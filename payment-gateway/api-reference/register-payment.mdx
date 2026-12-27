@@ -41,7 +41,7 @@ description: "Creates a payment and returns the hosted checkout link."
 </ParamField>
 
 <ParamField body="transfers" type="object[]">
-  Parts of `amount` paid to connected accounts when the payment settles. You keep the rest. 1 to 20 lines, one per destination, adding up to at most `amount`. The gateway fee is added on top and does not reduce them. Accepted only on keys that charge into the Mizaniya Pay SATIM account. See [Transfers](/payment-gateway/concepts/transfers).
+  Parts of `amount` paid to connected accounts when the payment settles. You keep the rest. 1 to 20 lines, one per destination, adding up to at most `amount`. The gateway fee is added on top and does not reduce them. Use a **My Balance** key: on a key that charges your own SATIM account, transfers are not paid. See [Transfers](/connected-accounts/transfers/overview).
 
   <Expandable title="Transfer line">
     <ParamField body="transfers[].destination" type="string" required>

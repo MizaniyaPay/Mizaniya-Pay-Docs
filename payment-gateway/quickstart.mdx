@@ -1,104 +1,255 @@
 ---
 title: "Quickstart"
-description: "Register your first payment and receive the result in five steps."
+description: "Copy one file, run it, and take a test card payment from start to finish."
 ---
 
-## Before you start
+You will run a small shop on your computer. It has a **Pay** link, sends the customer to our payment page, and marks the order as paid when we tell your server.
 
-<Steps>
-  <Step title="Base URL">
-    `https://api-dev.mizaniyapay.dz`. Every path starts with `/gateway/v1`. Test and live use the same URL.
-  </Step>
-  <Step title="Create an API key">
-    In your merchant dashboard. Use `pk_test_…` for test and `pk_live_…` for live. A new key must be approved first.
-  </Step>
-  <Step title="Configure your webhook">
-    Set a webhook URL and copy the signing secret in the dashboard API settings. The signing secret is **not** your API key.
-  </Step>
-</Steps>
+You need **Node.js 20.6 or later**. No real card is charged.
 
-## 1. Register a payment
+## 1. Get your API key
 
-<CodeGroup>
-```bash cURL
-curl -X POST "https://api-dev.mizaniyapay.dz/gateway/v1/payments" \
-  -H "x-api-key: $MIZANIYA_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "amount": 1500000,
-    "currency": "DZD",
-    "reference": "COMMANDE-2024-8756",
-    "language": "fr",
-    "successUrl": "https://shop.example.dz/orders/8756/paid",
-    "failureUrl": "https://shop.example.dz/orders/8756/retry",
-    "metadata": { "customerId": "C-1029" }
-  }'
-```
-
-```javascript Node.js
-const res = await fetch('https://api-dev.mizaniyapay.dz/gateway/v1/payments', {
-  method: 'POST',
-  headers: {
-    'x-api-key': process.env.MIZANIYA_API_KEY,
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({
-    amount: 1500000, // 15,000 DA in centimes
-    currency: 'DZD',
-    reference: 'COMMANDE-2024-8756',
-    language: 'fr',
-    successUrl: 'https://shop.example.dz/orders/8756/paid',
-    failureUrl: 'https://shop.example.dz/orders/8756/retry',
-    metadata: { customerId: 'C-1029' },
-  }),
-});
-const { data } = await res.json();
-```
-</CodeGroup>
-
-<Warning>
-`amount` is in **centimes**. To charge 1,500 DA send `150000`; for 1,499.50 DA send `149950`.
-</Warning>
-
-## 2. Store the id and redirect the payer
-
-The response contains the payment `id` and the `checkoutUrl`:
-
-```json
-{
-  "statusCode": 201,
-  "message": "Payment registered successfully.",
-  "data": {
-    "id": "6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
-    "reference": "COMMANDE-2024-8756",
-    "amount": 1500000,
-    "fees": 150,
-    "total": 1515000,
-    "currency": "DZD",
-    "language": "fr",
-    "status": "created",
-    "expiresAt": "2026-08-02T12:15:00.000Z",
-    "checkoutUrl": "https://checkout.mizaniyapay.com/9f1c…?lang=fr"
-  }
-}
-```
+Open the [Dev Partner Portal](https://partner-staging.mizaniyapay.com.dz), go to **API Keys Management** and create a key with **Environment** = **Test** and **My Balance**. It starts with `pk_test_` and works immediately.
 
 <Note>
-Store the `id`, you need it for every later call. The `checkoutUrl` is shown **only once**: redirect the payer straight away.
+**My Balance** keys never wait for approval, in test or in live. A key waits only if you choose **New Bank Account**, because we must first set up your own SATIM account.
 </Note>
 
-## 3. The payer pays
+## 2. Create the project
 
-On our hosted page the payer enters their card details, then the OTP sent by SMS from their bank. In test mode, use the [test cards and OTP codes](/payment-gateway/testing/test-cards-and-otp).
+```bash
+mkdir mizaniya-shop && cd mizaniya-shop
+npm init -y && npm install express
+```
 
-## 4. Receive the webhook
+Create a file named `.env`. You get the second value in step 3.
 
-When the payment reaches a status you must act on, we `POST` to your webhook URL. [Verify the signature](/payment-gateway/webhooks/verify-signature) and process the event once, using `deliveryId`.
+```bash .env
+MIZANIYA_API_KEY=pk_test_your_key
+MIZANIYA_WEBHOOK_SECRET=
+```
 
-## 5. Fulfil the order
+Copy this into `server.js`. It is the whole integration.
 
-Ship the order only when `payment.status` is `success`. You can double-check with [Get a payment](/payment-gateway/api-reference/get-payment).
+```javascript server.js
+const crypto = require('node:crypto');
+const express = require('express');
 
-<Tip>
-When the payer comes back to your `successUrl` or `failureUrl`, we append `reference=<your reference>` and keep your own query parameters. Do not treat the redirect as proof of payment: rely on the webhook or `GET /gateway/v1/payments/{id}`.
-</Tip>
+// The address of our test server. Every call in this guide starts with it.
+const API = 'https://api-dev.mizaniyapay.dz/gateway/v1';
+const SHOP = 'http://localhost:3000';
+const { MIZANIYA_API_KEY, MIZANIYA_WEBHOOK_SECRET } = process.env;
+
+const orders = new Map(); // Use your database instead
+const processed = new Set(); // Webhooks already handled. Use your database instead
+const app = express();
+
+app.get('/', (req, res) => res.send('<a href="/pay">Pay 1,500 DA</a>'));
+
+// 1. The customer clicks Pay: register the payment and redirect
+app.get('/pay', async (req, res) => {
+  const order = { reference: `ORDER-${Date.now()}`, amount: 150000, paid: false }; // 1,500 DA in centimes
+  orders.set(order.reference, order);
+
+  const response = await fetch(`${API}/payments`, {
+    method: 'POST',
+    headers: { 'x-api-key': MIZANIYA_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      amount: order.amount,
+      currency: 'DZD',
+      reference: order.reference,
+      successUrl: `${SHOP}/done`,
+      failureUrl: `${SHOP}/done`,
+    }),
+  });
+  const body = await response.json();
+
+  if (!response.ok) {
+    console.error('Payment refused:', body.errorCode, body.message);
+    return res.status(502).send('Payment is not available. Please try again.');
+  }
+
+  order.paymentId = body.data.id; // Keep it: you need it to read the payment later
+  res.redirect(body.data.checkoutUrl);
+});
+
+// 2. We call this address when the payment changes
+app.post('/webhook', express.raw({ type: 'application/json' }), (req, res) => {
+  if (!isFromMizaniya(req)) return res.status(401).send('bad signature');
+
+  const event = JSON.parse(req.body.toString('utf8'));
+  if (!processed.has(event.deliveryId)) {
+    if (event.event === 'payment.succeeded') fulfil(event.payment);
+    processed.add(event.deliveryId);
+  }
+  res.sendStatus(200); // Any 2xx tells us you received it
+});
+
+// 3. Deliver the order, once, and only if the amount is right
+function fulfil(payment) {
+  const order = orders.get(payment.reference);
+  if (!order || order.paid || payment.amount !== order.amount) return;
+
+  order.paid = true;
+  console.log(`Order ${order.reference} is paid. Ship it.`);
+}
+
+// 4. The customer comes back. This page is not proof of payment: the webhook is
+app.get('/done', (req, res) => {
+  const order = orders.get(req.query.reference);
+  res.send(order?.paid ? 'Thank you, your order is paid.' : 'We are checking your payment.');
+});
+
+function isFromMizaniya(req) {
+  const timestamp = req.get('X-Timestamp') ?? '';
+  const received = Buffer.from(req.get('X-Signature') ?? '');
+  const isRecent = Math.abs(Date.now() - Number(timestamp)) < 5 * 60 * 1000;
+
+  const expected = Buffer.from(
+    crypto.createHmac('sha256', MIZANIYA_WEBHOOK_SECRET)
+      .update(Buffer.concat([req.body, Buffer.from(timestamp)]))
+      .digest('hex'),
+  );
+  return isRecent && received.length === expected.length && crypto.timingSafeEqual(received, expected);
+}
+
+app.listen(3000, () => console.log(`Shop running on ${SHOP}`));
+```
+
+## 3. Connect your webhook
+
+We cannot send a webhook to `localhost`. Open a second terminal and create a temporary public address:
+
+```bash
+npx localtunnel --port 3000
+```
+
+It prints an address such as `https://blue-cat-12.loca.lt`. Then, in the portal:
+
+1. Open **Webhooks** → **Add webhook** and enter that address followed by `/webhook`, for example `https://blue-cat-12.loca.lt/webhook`.
+2. Click **Signature Secret Key** on the same page and copy the value into `.env`. It proves that a webhook really comes from us.
+
+
+Start your server in the first terminal:
+
+```bash
+node --env-file=.env server.js
+```
+
+## 4. Pay with a test card
+
+Open [http://localhost:3000](http://localhost:3000), click **Pay**, and use one of these cards. Any name, any future expiry date (`12/30`) and any CVV (`123`) work.
+
+| Card number | OTP code | What happens |
+|---|---|---|
+| `4111 1111 1111 1111` | `123456` | Paid |
+| `4111 1111 1111 1111` | Any other code | Wrong code |
+| `4000 0000 0000 0002` | `123456` | Declined by the bank |
+| `4000 0000 0000 9995` | `123456` | Not enough money |
+| `4000 0000 0000 0069` | `123456` | Card expired |
+| `4000 0000 0000 0119` | – | Card network unavailable |
+
+After the first card, your terminal prints:
+
+```text
+Order ORDER-1754136000000 is paid. Ship it.
+```
+
+That is a complete payment.
+
+## If something does not work
+
+<AccordionGroup>
+<Accordion title="Test your webhook without making a payment">
+
+Run this in the project folder while the server is running. It signs a webhook the same way we do.
+
+```bash
+SECRET=$(grep '^MIZANIYA_WEBHOOK_SECRET=' .env | cut -d= -f2-)
+BODY='{"event":"payment.succeeded","deliveryId":"test-1","payment":{"reference":"ORDER-1","amount":150000}}'
+TS=$(($(date +%s) * 1000))
+SIG=$(printf '%s%s' "$BODY" "$TS" | openssl dgst -sha256 -hmac "$SECRET" -hex | sed 's/^.* //')
+
+curl -i http://localhost:3000/webhook \
+  -H "Content-Type: application/json" \
+  -H "X-Timestamp: $TS" \
+  -H "X-Signature: $SIG" \
+  -d "$BODY"
+```
+
+`200` means your signature check works. Nothing is shipped, because `ORDER-1` does not exist in your shop.
+
+</Accordion>
+<Accordion title="The terminal says Payment refused">
+
+| Code | What to do |
+|---|---|
+| `API_KEY401_INVALID` | Check `MIZANIYA_API_KEY` in `.env`. Use a key from the Dev portal: production keys do not work here. |
+| `API_KEY403_NOT_ACTIVE` | The key is pending or disabled. Create a test key with **My Balance**. |
+| `VALIDATION400_BAD_REQUEST` | A field is wrong. Print `body.details` to see which one. |
+
+</Accordion>
+<Accordion title="I paid, but nothing is printed">
+
+1. Check that the tunnel is still running. Its address changes each time you restart it.
+2. Check that the webhook address in the portal ends with `/webhook`.
+3. If you see `401` responses, `MIZANIYA_WEBHOOK_SECRET` is not your **Signature Secret Key**.
+
+</Accordion>
+<Accordion title="I use PHP, not Node.js">
+
+Register the payment with the same request, then check each webhook like this:
+
+```php webhook.php
+$body = file_get_contents('php://input');
+$ts   = $_SERVER['HTTP_X_TIMESTAMP'] ?? '';
+$sig  = $_SERVER['HTTP_X_SIGNATURE'] ?? '';
+
+if (abs(round(microtime(true) * 1000) - (int) $ts) > 300000) {
+    http_response_code(400); exit('stale');
+}
+
+$expected = hash_hmac('sha256', $body . $ts,
+                      getenv('MIZANIYA_WEBHOOK_SECRET'));
+
+if (!hash_equals($expected, $sig)) {
+    http_response_code(401); exit('bad signature');
+}
+
+$event = json_decode($body, true);
+// skip if $event['deliveryId'] already processed
+http_response_code(200);
+```
+
+</Accordion>
+</AccordionGroup>
+
+## Before you go live
+
+- Replace `orders` and `processed` with your database.
+- Test a declined card, a wrong OTP and an expired payment, not only a success.
+- Replace the tunnel address with your real HTTPS address.
+- Use a `pk_live_…` key and the production address. It is not available yet: see [Base URL and keys](/base-urls).
+
+## Let your AI agent do it
+
+<Prompt description="Add Mizaniya Pay card payments to my project." actions={["copy", "cursor"]}>
+Add Mizaniya Pay card payments to this project.
+
+Read these pages first:
+- https://docs.mizaniyapay.dz/payment-gateway/quickstart.md
+- https://docs.mizaniyapay.dz/payment-gateway/api-reference/register-payment.md
+- https://docs.mizaniyapay.dz/payment-gateway/webhooks/overview.md
+- https://docs.mizaniyapay.dz/payment-gateway/concepts/payment-statuses.md
+
+Rules:
+- Follow the language, framework and style already used in this project.
+- Send amount in centimes: 1,500 DA is 150000.
+- Call the API only from the server. Read the API key and the webhook secret from environment variables. Never write them in the code or show them.
+- Store the payment id and the reference with the order.
+- Verify the webhook signature on the raw body, reject timestamps older than 5 minutes, and handle each deliveryId once.
+- Ship the order only on payment.succeeded, and only if the amount matches. Never trust the redirect to successUrl.
+- On payment.processing, hold the order.
+
+Add tests for a valid webhook, a bad signature, an old timestamp and a repeated delivery. Then tell me which values to put in the environment and which webhook address to enter in the portal.
+</Prompt>

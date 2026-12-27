@@ -1,0 +1,113 @@
+---
+title: "Transfers quickstart"
+sidebarTitle: "Quickstart"
+description: "Take a test payment of 15,000 DA and share it with a connected account."
+---
+
+You need two things:
+
+- A `pk_test_…` key that uses **My Balance**.
+- An approved **test** connected account. Get one in a few minutes with the [Connected Accounts quickstart](/connected-accounts/quickstart). You only need its number, such as `5500000007`.
+
+## 1. Set your values
+
+```bash
+export MIZANIYA_API_KEY="pk_test_your_key"
+export SELLER="5500000007"
+```
+
+## 2. Register a payment with a transfer
+
+The customer pays 15,000 DA and the seller receives 90%. You keep 10%.
+
+```bash
+curl -X POST "https://api-dev.mizaniyapay.dz/gateway/v1/payments" \
+  -H "x-api-key: $MIZANIYA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "amount": 1500000,
+    "currency": "DZD",
+    "reference": "SPLIT-'"$(date +%s)"'",
+    "transfers": [
+      { "destination": "'"$SELLER"'", "type": "percentage", "value": 90 }
+    ]
+  }'
+```
+
+Copy `data.id` and `data.checkoutUrl` from the answer. If you get an error, see [the list below](#if-you-get-an-error).
+
+## 3. Pay
+
+Open the `checkoutUrl` in your browser and pay with this test card:
+
+| Card number | Expiry | CVV | OTP code |
+|---|---|---|---|
+| `4111 1111 1111 1111` | `12/30` | `123` | `123456` |
+
+## 4. Read the result
+
+```bash
+curl "https://api-dev.mizaniyapay.dz/gateway/v1/payments/PASTE_ID_HERE" \
+  -H "x-api-key: $MIZANIYA_API_KEY"
+```
+
+The payment is `success`, and `transfers` shows what the seller gets: 1,350,000 centimes, which is 13,500 DA.
+
+```json
+{
+  "destination": "5500000007",
+  "type": "percentage",
+  "value": 90,
+  "amount": 1350000,
+  "status": "pending"
+}
+```
+
+<Note>
+In test mode the transfer stays `pending`, because no money moves. In live mode it becomes `settled` after the payment, and you receive the `payment.transfers.settled` webhook.
+</Note>
+
+## 5. Handle the live webhooks
+
+Add these two cases to your [webhook code](/payment-gateway/quickstart#2-create-the-project). `payment.succeeded` still tells you to ship the order.
+
+```javascript
+if (event.event === 'payment.transfers.settled') {
+  // Every seller of this payment was paid
+  markSellersPaid(event.payment.reference, event.payment.transfers);
+}
+
+if (event.event === 'payment.transfers.failed') {
+  // The customer paid, but the sellers were not paid. See the reason
+  alertYourTeam(event.payment.reference, event.reason);
+}
+```
+
+## If you get an error
+
+| Code | What to do |
+|---|---|
+| `PAYMENT422_TRANSFER_DESTINATION_INVALID` | The account is not approved, not connected to you, or is a live account used with a test key. |
+| `PAYMENT422_TRANSFERS_INVALID` | Read `details.reason`. The transfers may be more than the amount, or the same seller may appear twice. |
+| `PAYMENT422_TRANSFERS_NOT_ALLOWED` | Transfers are not available for this payment. [Contact us](/contact). |
+
+## Let your AI agent do it
+
+<Prompt description="Share my payments with my sellers." actions={["copy", "cursor"]}>
+Add Mizaniya Pay transfers to this project, so that each payment is shared with the right connected accounts.
+
+Read these pages first:
+- https://docs.mizaniyapay.dz/connected-accounts/transfers/overview.md
+- https://docs.mizaniyapay.dz/connected-accounts/transfers/quickstart.md
+- https://docs.mizaniyapay.dz/connected-accounts/transfers/rules.md
+
+Rules:
+- Follow the language, framework and style already used in this project.
+- Payment Gateway amounts are in centimes. VTPE and Dynamic QR amounts are in DZD.
+- Send one line per destination. The lines must not add up to more than the amount.
+- Only send to accounts whose status is approved and whose connectionStatus is active.
+- Leave transfers out when there are none. Do not send an empty array.
+- Ship the order on payment.succeeded. Mark the sellers as paid only on payment.transfers.settled. Alert my team on payment.transfers.failed.
+
+Ask me how the money is shared before you write the code. Add tests for the calculation, including rounding.
+</Prompt>

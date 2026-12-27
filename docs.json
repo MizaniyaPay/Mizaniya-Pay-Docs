@@ -16,7 +16,7 @@
     "links": [
       {
         "label": "Contact",
-        "href": "mailto:contact@mizaniyapay.com"
+        "href": "/contact"
       }
     ],
     "primary": {
@@ -35,7 +35,9 @@
             "group": "Start",
             "pages": [
               "index",
-              "base-urls"
+              "base-urls",
+              "ai-agents",
+              "contact"
             ]
           }
         ]
@@ -58,8 +60,7 @@
             "pages": [
               "payment-gateway/concepts/payment-flow",
               "payment-gateway/concepts/payment-statuses",
-              "payment-gateway/concepts/amounts-and-fees",
-              "payment-gateway/concepts/transfers"
+              "payment-gateway/concepts/amounts-and-fees"
             ]
           },
           {
@@ -73,8 +74,7 @@
           {
             "group": "Testing",
             "pages": [
-              "payment-gateway/testing/test-mode",
-              "payment-gateway/testing/test-cards-and-otp"
+              "payment-gateway/testing/test-mode"
             ]
           },
           {
@@ -118,8 +118,7 @@
               "vtpe/concepts/integration-overview",
               "vtpe/concepts/payment-lifecycle",
               "vtpe/concepts/webhooks",
-              "vtpe/concepts/errors",
-              "vtpe/concepts/transfers"
+              "vtpe/concepts/errors"
             ]
           },
           {
@@ -132,10 +131,18 @@
             ]
           },
           {
+            "group": "Dynamic QR codes",
+            "pages": [
+              "dynamic-qr/index",
+              "dynamic-qr/authentication",
+              "dynamic-qr/api-reference/create-dynamic-qr",
+              "dynamic-qr/errors/api-errors"
+            ]
+          },
+          {
             "group": "Resources",
             "pages": [
-              "vtpe/changelog",
-              "vtpe/contact"
+              "vtpe/changelog"
             ]
           },
           {
@@ -177,32 +184,7 @@
         ]
       },
       {
-        "dropdown": "Dynamic QR",
-        "icon": "qrcode",
-        "groups": [
-          {
-            "group": "Getting Started",
-            "pages": [
-              "dynamic-qr/index",
-              "dynamic-qr/authentication"
-            ]
-          },
-          {
-            "group": "API · Dynamic QR codes",
-            "pages": [
-              "dynamic-qr/api-reference/create-dynamic-qr"
-            ]
-          },
-          {
-            "group": "Errors",
-            "pages": [
-              "dynamic-qr/errors/api-errors"
-            ]
-          }
-        ]
-      },
-      {
-        "dropdown": "Connected Accounts",
+        "dropdown": "Connected Accounts & Transfers",
         "icon": "users",
         "groups": [
           {
@@ -219,8 +201,15 @@
             "pages": [
               "connected-accounts/concepts/onboarding-flow",
               "connected-accounts/concepts/statuses",
-              "connected-accounts/concepts/contact-details",
-              "connected-accounts/concepts/transfers"
+              "connected-accounts/concepts/contact-details"
+            ]
+          },
+          {
+            "group": "Transfers",
+            "pages": [
+              "connected-accounts/transfers/overview",
+              "connected-accounts/transfers/quickstart",
+              "connected-accounts/transfers/rules"
             ]
           },
           {
@@ -276,5 +265,36 @@
         "name": "x-api-key"
       }
     }
-  }
+  },
+  "contextual": {
+    "options": [
+      "copy",
+      "view",
+      "claude",
+      "chatgpt",
+      "cursor"
+    ]
+  },
+  "redirects": [
+    {
+      "source": "/payment-gateway/concepts/transfers",
+      "destination": "/connected-accounts/transfers/overview"
+    },
+    {
+      "source": "/connected-accounts/concepts/transfers",
+      "destination": "/connected-accounts/transfers/overview"
+    },
+    {
+      "source": "/vtpe/concepts/transfers",
+      "destination": "/connected-accounts/transfers/rules"
+    },
+    {
+      "source": "/payment-gateway/testing/test-cards-and-otp",
+      "destination": "/payment-gateway/testing/test-mode"
+    },
+    {
+      "source": "/vtpe/contact",
+      "destination": "/contact"
+    }
+  ]
 }

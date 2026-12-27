@@ -1,0 +1,90 @@
+---
+title: "Transfers"
+sidebarTitle: "How transfers work"
+description: "Share one card payment between you and the people you work with."
+---
+
+import { FlowPlayer } from "/snippets/flow-player.jsx";
+
+A **transfer** sends part of a customer's payment to a [connected account](/connected-accounts/index). The customer pays once. We divide the money when the payment settles.
+
+Use it when one payment belongs to several people:
+
+| You are | The customer pays for | You transfer to |
+|---|---|---|
+| A marketplace | Products from two sellers | Each seller, and you keep a commission |
+| A delivery company | A parcel, on delivery | The shop, and you keep the delivery price |
+| A booking platform | A room | The hotel, and you keep a booking fee |
+
+## See it with numbers
+
+A customer pays 15,000 DA. Seller A receives 500 DA and seller B receives 12.5%.
+
+<FlowPlayer
+  label="How a payment of 15,000 DA is shared"
+  width={760}
+  height={260}
+  nodes={[
+    { id: "customer", text: "Customer", sub: "pays 15,000 DA + fee", x: 10, y: 104, w: 190, kind: "live" },
+    { id: "payment", text: "Payment", sub: "15,000 DA to share", x: 290, y: 104, w: 180, kind: "hold" },
+    { id: "a", text: "Seller A", sub: "+ 500 DA", x: 570, y: 14, w: 180, kind: "good" },
+    { id: "b", text: "Seller B", sub: "+ 1,875 DA", x: 570, y: 104, w: 180, kind: "good" },
+    { id: "you", text: "You", sub: "+ 12,625 DA", x: 570, y: 194, w: 180, kind: "good" },
+    { id: "bad", text: "No transfer", sub: "nothing is shared", x: 290, y: 200, w: 180, kind: "bad" },
+  ]}
+  edges={[
+    { id: "pay", d: "M200 130H286" },
+    { id: "to-a", d: "M470 120C520 120 520 40 566 40" },
+    { id: "to-b", d: "M470 130H566" },
+    { id: "to-you", d: "M470 140C520 140 520 220 566 220" },
+    { id: "to-bad", d: "M380 156V196" },
+  ]}
+  scenarios={[
+    {
+      name: "The payment succeeds",
+      steps: [
+        { node: "customer", title: "You register the payment", text: "Your server sends the amount and the two transfers. The customer sees one price." },
+        { node: "payment", edge: "pay", title: "The customer pays", text: "You receive payment.succeeded. The transfers are still pending." },
+        { node: "a", edge: "to-a", title: "Seller A receives 500 DA", text: "A fixed amount, credited to their Mizaniya Pay wallet." },
+        { node: "b", edge: "to-b", title: "Seller B receives 1,875 DA", text: "12.5% of 15,000 DA." },
+        { node: "you", edge: "to-you", title: "You receive the rest", text: "12,625 DA. You receive payment.transfers.settled." },
+      ],
+    },
+    {
+      name: "The payment fails",
+      steps: [
+        { node: "customer", title: "You register the payment", text: "With the same two transfers." },
+        { node: "payment", edge: "pay", title: "The card is declined", text: "No money was taken." },
+        { node: "bad", edge: "to-bad", title: "Nothing is shared", text: "A transfer is never paid before the payment succeeds." },
+      ],
+    },
+  ]}
+/>
+
+The gateway fee is added to what the customer pays. It does not reduce what the sellers receive.
+
+## What you need
+
+1. **An approved connected account.** Its `status` is `approved` and its `connectionStatus` is `active`. The [Connected Accounts quickstart](/connected-accounts/quickstart) shows how to get one.
+2. **A key or VTPE that uses My Balance.** If it charges your own SATIM account, the money goes directly to your bank and we cannot share it. The transfers end as `failed`.
+
+## Where you add transfers
+
+| You take payments with | Where to add `transfers` | Unit |
+|---|---|---|
+| Payment Gateway | [Register a payment](/payment-gateway/api-reference/register-payment) | Centimes |
+| VTPE | Your [product information answer](/vtpe/api-reference/payments/get-payment) | DZD |
+| Dynamic QR | [Create a dynamic QR code](/dynamic-qr/api-reference/create-dynamic-qr) | DZD |
+
+<Warning>
+The Payment Gateway uses centimes, but VTPE and Dynamic QR use DZD. 500 DA is `50000` in the first and `500` in the others.
+</Warning>
+
+<CardGroup cols={2}>
+  <Card title="Transfers quickstart" icon="rocket" href="/connected-accounts/transfers/quickstart">
+    Share a test payment with one account.
+  </Card>
+  <Card title="Rules, statuses and errors" icon="list-check" href="/connected-accounts/transfers/rules">
+    Limits, rounding, webhooks and error codes.
+  </Card>
+</CardGroup>
