@@ -11,6 +11,8 @@ description: "The events we send and what to do for each."
 | `payment.canceled` | Payer canceled. | Yes |
 | `payment.abandoned` | Payer left the checkout. | Yes |
 | `payment.processing` | Being confirmed with the bank: hold the order. | No |
+| `payment.transfers.settled` | After `payment.succeeded`: the [transfers](/payment-gateway/concepts/transfers) were credited to the connected accounts. | Yes, for the transfers |
+| `payment.transfers.failed` | After `payment.succeeded`: the transfers were not carried out. See `reason`. | Yes, for the transfers |
 
 <Warning>
 Only `payment.succeeded` means you have been paid. On `payment.processing`, hold the order: the card may already be charged, and it always ends in `success` or `failed`.
@@ -19,5 +21,49 @@ Only `payment.succeeded` means you have been paid. On `payment.processing`, hold
 <Info>
 A card declined with attempts left sends **no** webhook: the payment returns to `created`. After the 3rd failed card, it becomes `failed` and one `payment.failed` is sent.
 </Info>
+
+## Transfer events
+
+Sent only for a payment with `transfers`, once it settles: **one** of the two, once per payment. They are not sent on a test key, where transfers stay `pending`.
+
+| Event | Each transfer | `reason` |
+|---|---|---|
+| `payment.transfers.settled` | `settled` | not present |
+| `payment.transfers.failed` | `failed` | `settlement_failed`: the settlement failed after the card was charged; our team follows it up with you. `merchant_satim_account`: the key charges your own SATIM account, so transfers are not carried out. |
+
+`payment.status` is still `success` in both. Branch on `event`, not on `payment.status`, or you will fulfil the order a second time.
+
+```json
+{
+  "channel": "payment-gateway",
+  "event": "payment.transfers.failed",
+  "deliveryId": "0b2c7e19-5d4a-4f3e-8c21-9a6b3d0e7f58",
+  "occurredAt": "2026-08-02T12:04:36.000Z",
+  "reason": "settlement_failed",
+  "payment": {
+    "id": "6c1d9a3e-2f0b-4a7e-9d51-0b3a7c2e9f14",
+    "reference": "COMMANDE-2024-8757",
+    "status": "success",
+    "amount": 1500000,
+    "fees": 150,
+    "total": 1515000,
+    "currency": "DZD",
+    "language": "fr",
+    "maskedPan": "**** **** **** 1234",
+    "attemptCount": 1,
+    "createdAt": "2026-08-02T12:00:00.000Z",
+    "expiresAt": "2026-08-02T12:15:00.000Z",
+    "completedAt": "2026-08-02T12:04:31.000Z",
+    "paidAt": "2026-08-02T12:04:31.000Z",
+    "settledAt": null,
+    "error": null,
+    "metadata": { "customerId": "C-1029" },
+    "transfers": [
+      { "destination": "5500000042", "type": "fixed", "value": 50000, "amount": 50000, "status": "failed" },
+      { "destination": "5500000043", "type": "percentage", "value": 12.5, "amount": 187500, "status": "failed" }
+    ]
+  }
+}
+```
 
 The event name is in the `event` body field and in the `X-Mizaniya-Event` header. See the [body format](/payment-gateway/webhooks/overview#body).

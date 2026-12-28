@@ -22,8 +22,9 @@ After a payment is initialized, it will resolve into either a success or fail st
 | Event | Triggered When | Key Data Fields |
 | - | - | - |
 | `payment.initialized` | A payment session is created for a reference | `reference`, `amount`, `currency`, `paymentId` |
-| `payment.success` | The customer successfully completes the payment | `reference`, `paymentId`, `amount`, `currency`, `paidAt`, `channel` |
+| `payment.success` | The customer successfully completes the payment | `reference`, `paymentId`, `amount`, `currency`, `paidAt`, `channel`, `transfers` |
 | `payment.fail` | The payment fails or is cancelled | `reference`, `paymentId` |
+| `payment.transfers.settled` / `payment.transfers.failed` | A payment with [transfers](/vtpe/concepts/transfers) settles | `reference`, `paymentId`, `transfers`, `reason` (failed only) |
 
 ## Recommended Actions Per Event
 
@@ -34,6 +35,10 @@ Create a pending order record in your system. Record the `paymentId` so you can 
 ### payment.success
 
 Fulfill the order and record the `paymentId` and `channel`. Send a receipt or confirmation to the customer. Update any inventory or booking systems associated with the reference. The `paidAt` timestamp tells you exactly when the payment was confirmed.
+
+### payment.transfers.settled and payment.transfers.failed
+
+Record the final status of each transfer. The payment itself is unchanged: do not fulfil the order again.
 
 ### payment.fail
 

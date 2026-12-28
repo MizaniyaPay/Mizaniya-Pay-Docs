@@ -20,9 +20,9 @@ VTPE includes `X-Timestamp` on every request and webhook. Validate that the time
 
 ## Idempotent Webhook Processing
 
-VTPE may retry a webhook if the first attempt does not receive an HTTP 200 response. Use `paymentId` as an idempotency key:
+VTPE may retry a webhook if the first attempt does not receive an HTTP 200 response. Use `event` and `paymentId` together as an idempotency key (the transfer events reuse the `paymentId` of `payment.success`):
 
-* Check whether `paymentId` was already processed before acting on the event.
+* Check whether this `event` for this `paymentId` was already processed before acting on it.
 * Return HTTP 200 even if the event is a duplicate, as long as your side has already handled it.
 * This protects against duplicate order fulfillment or double crediting.
 
@@ -79,5 +79,5 @@ Before enabling live traffic, verify every item below:
 * Timestamp window enforced on all incoming requests.
 * Async processing queue set up and monitored.
 * Secrets stored securely outside the codebase.
-* All three event types handled: `payment.initialized`, `payment.success`, and `payment.fail`.
+* All event types handled: `payment.initialized`, `payment.success` and `payment.fail`, plus `payment.transfers.settled` and `payment.transfers.failed` if you send transfers. Answer HTTP 200 to the others.
 * Payment Status API tested as a reconciliation fallback for missed webhooks.

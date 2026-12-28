@@ -14,8 +14,10 @@ This page documents all notable changes to the VTPE Integration API. Breaking ch
 ## Unreleased: Transfers to connected accounts
 
 * The product answer (`GET {API_URL}/{reference}`) accepts an optional `transfers` array. Omit it when you have none.
-* `payment.success` and the Payment Status API return `transfers` with each line's `destination`, `type`, `value`, `amount` and `status`, all in DZD.
-* New error codes: `PAYMENT422_TRANSFERS_NOT_ALLOWED`, `PAYMENT422_TRANSFERS_INVALID`, `PAYMENT422_TRANSFER_DESTINATION_INVALID`.
+* The dynamic QR code creation accepts the same `transfers` array.
+* `payment.success` and the Payment Status API return `transfers` with each line's `destination`, `type`, `value`, `amount` and `status`, all in DZD. In `payment.success` the lines are normally `pending`.
+* New webhook events `payment.transfers.settled` and `payment.transfers.failed` (with a `reason`), sent once a payment with transfers settles.
+* Refused transfers on the product answer return `500 PARTNER500_PRODUCT_INVALID_DETAILS` to the customer. On dynamic QR creation they return `PAYMENT422_TRANSFERS_NOT_ALLOWED`, `PAYMENT422_TRANSFERS_INVALID` or `PAYMENT422_TRANSFER_DESTINATION_INVALID`.
 
 ## 2026-07-01 — Static QR Code Amount Configuration API v1.0
 

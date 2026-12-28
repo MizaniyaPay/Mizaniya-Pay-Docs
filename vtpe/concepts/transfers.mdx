@@ -1,10 +1,10 @@
 ---
 title: "Transfers to connected accounts"
 sidebarTitle: "Transfers"
-description: "Send part of a customer's payment to a connected account of your merchant when it succeeds."
+description: "Send part of a customer's payment to a connected account of your merchant once it settles."
 ---
 
-A **transfer** credits part of a successful payment to a connected account. The connected account is a person or business onboarded by your merchant on Mizaniya Pay. You set the transfers on the product you return to VTPE. VTPE credits them when the payment succeeds, and your merchant keeps the rest of `total_amount`.
+A **transfer** credits part of a payment to a connected account. The connected account is a person or business onboarded by your merchant on Mizaniya Pay. You set the transfers on the product you return to VTPE, or on a dynamic QR code. VTPE credits them once the payment **settles**, and your merchant keeps the rest of `total_amount`.
 
 <Note>
 Amounts in this API are in **DZD**, not centimes. This is different from the Payment Gateway API, where amounts are in centimes.
@@ -15,16 +15,19 @@ Amounts in this API are in **DZD**, not centimes. This is different from the Pay
 
 | Requirement | Detail |
 |---|---|
-| VTPE | Accepted only on a VTPE that charges into the Mizaniya Pay SATIM account. |
 | Destination | A connected account Mizaniya id (`55` + 8 digits) that is **approved** and has an **active connection** to your merchant. |
-| Environment | Live transfers go to live connected accounts. |
+| Environment | **Live** connected accounts only. A test connected account is always refused. |
+
+<Note>
+A VTPE that charges **your merchant's own SATIM account** accepts transfers, but they are not carried out: the whole amount goes to that SATIM account and the transfers end `failed` with the reason `merchant_satim_account`. To pay connected accounts, use a VTPE that charges into the Mizaniya Pay SATIM account.
+</Note>
 
 ## Where you set them
 
 | Place | Field |
 |---|---|
 | Product information answer (`GET {API_URL}/{reference}`) | `transfers` at the top level. |
-| Dynamic QR code creation | `transfers` in the request body. See the Dynamic QR API. |
+| Dynamic QR code creation | `transfers` in the request body. See [Create a dynamic QR code](/dynamic-qr/api-reference/create-dynamic-qr). |
 
 Omit `transfers` when there are none. An empty array is refused.
 
@@ -35,15 +38,20 @@ Omit `transfers` when there are none. An empty array is refused.
 - `percentage`: from 0.01 to 100, at most two decimals, a share of `total_amount`, rounded down to the centime. It must give at least one centime.
 - The transfers must add up to at most `total_amount`.
 
+The destinations are checked again when the customer pays. If one can no longer receive, the payment fails with `SPLIT422_ACCOUNT_INACTIVE` and you get [payment.fail](/vtpe/api-reference/webhooks/payment-fail).
+
 ## Lifecycle
 
 | Status | Meaning |
 |---|---|
-| `pending` | The payment has not succeeded yet. |
-| `settled` | The payment succeeded and the connected account was credited. |
-| `failed` | The settlement failed. Nothing was credited. |
+| `pending` | The payment has not settled yet. This is the status in `payment.success`. |
+| `settled` | The payment settled and the connected account was credited. |
+| `failed` | Nothing was credited: the settlement failed (`settlement_failed`), or the VTPE charges your merchant's own SATIM account (`merchant_satim_account`). |
 
-Each line shows its status in [payment.success](/vtpe/api-reference/webhooks/payment-success) and in the [Payment Status API](/vtpe/api-reference/payments/payment-status).
+1. [payment.success](/vtpe/api-reference/webhooks/payment-success) arrives with the transfers `pending`.
+2. Once the payment settles, **one** [transfer event](/vtpe/api-reference/webhooks/payment-transfers) follows: `payment.transfers.settled` or `payment.transfers.failed`, with a `reason`. It can arrive before `payment.success`.
+
+The [Payment Status API](/vtpe/api-reference/payments/payment-status) shows the current status of each line, but not the `reason`.
 
 ## Example
 
@@ -63,12 +71,8 @@ Product answer for a 5,000 DZD order, with 500 DZD to one connected account and 
 
 The first connected account receives 500 DZD. The second receives 625 DZD (12.5% of 5,000). Your merchant keeps 3,875 DZD.
 
-## Errors
+## When the transfers are refused
 
-| errorCode | Cause |
-|---|---|
-| `PAYMENT422_TRANSFERS_NOT_ALLOWED` | The VTPE does not accept transfers. |
-| `PAYMENT422_TRANSFERS_INVALID` | A line is malformed, a destination is repeated, or the transfers add up to more than `total_amount`. |
-| `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not an approved connected account with an active connection to your merchant. |
+**On the product answer**, VTPE does not start the payment. The customer sees `500 PARTNER500_PRODUCT_INVALID_DETAILS` with `details.reason: "invalid transfers"`, and you get no webhook. Check the rules above, and check the destinations in your merchant dashboard.
 
-When VTPE refuses the transfers, it does not start the payment for that product.
+**On a dynamic QR code**, the creation is refused and no QR code is created. See the [Dynamic QR errors](/dynamic-qr/errors/api-errors).

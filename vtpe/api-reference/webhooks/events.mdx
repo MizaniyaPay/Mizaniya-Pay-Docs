@@ -34,7 +34,7 @@ The `event` field identifies the event type, and the `data` object contains even
 VTPE retries delivery when your endpoint returns any non-2xx status code. To avoid duplicate processing, you should:
 
 * Return HTTP 200 as soon as you validate and queue the event.
-* Implement idempotency checks using `paymentId` before performing any business action.
+* Implement idempotency checks using `event` and `paymentId` before performing any business action. The transfer events reuse the `paymentId` of `payment.success`.
 * Process events asynchronously when possible to minimize response latency.
 
 ## Acknowledging Events
@@ -60,6 +60,9 @@ If VTPE does not receive a 200 response, it will retry delivery.
   </Card>
   <Card title="payment.fail" icon="circle-xmark" href="/vtpe/api-reference/webhooks/payment-fail">
     Sent when a payment fails or is cancelled.
+  </Card>
+  <Card title="payment.transfers.settled / failed" icon="arrow-right-arrow-left" href="/vtpe/api-reference/webhooks/payment-transfers">
+    Sent once a payment with transfers settles: the connected accounts were credited, or not.
   </Card>
   <Card title="static_qr.payment.success" icon="qrcode" href="/vtpe/api-reference/webhooks/static-qr-payment-success">
     Sent when a customer pays on one of your static QR codes, for payments without a reference.

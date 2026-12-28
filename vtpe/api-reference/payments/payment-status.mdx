@@ -126,7 +126,7 @@ Amount of the deciding attempt. `null` only when `stage` is `not_found`.
 
 <ResponseField name="transfers" type="array">
 
-Your transfers to connected accounts on this payment, in DZD. Empty when there are none. Same items as in [payment.success](/vtpe/api-reference/webhooks/payment-success).
+Your transfers to connected accounts on this payment, in DZD, for the attempt in `paymentId`. Empty when there are none. Same items as in [payment.success](/vtpe/api-reference/webhooks/payment-success), with each line's current `status`: use it to catch up on a missed [transfer event](/vtpe/api-reference/webhooks/payment-transfers). Also works with the `reference` of a dynamic QR code.
 
 </ResponseField>
 

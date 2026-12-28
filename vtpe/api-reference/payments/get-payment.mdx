@@ -77,7 +77,7 @@ Additional payment details. Each item contains:
 
 <ResponseField name="transfers" type="array">
 
-Parts of `total_amount` that VTPE credits to connected accounts of your merchant when the payment succeeds. Only send it when you have transfers, and **omit the field otherwise**: an empty array is refused and the payment does not start. Accepted only on a VTPE that charges into the Mizaniya Pay SATIM account. Each item:
+Parts of `total_amount` that VTPE credits to connected accounts of your merchant once the payment settles. Only send it when you have transfers, and **omit the field otherwise**: an empty array is refused and the payment does not start. Refused transfers show the customer `500 PARTNER500_PRODUCT_INVALID_DETAILS` and send you no webhook. On a VTPE that charges your merchant's own SATIM account they are accepted but not carried out, and end `failed`. Each item:
 
 * `destination`: the connected account Mizaniya id, `55` followed by 8 digits.
 * `type`: `fixed` or `percentage`.

@@ -19,7 +19,7 @@ Send the `mizaniyaId` of the existing account: it starts with `55` for a connect
   - Starting with `55`: an existing connected account, the `mizaniyaId` you got when it was onboarded and in every webhook, for example one that was rejected and must resubmit its KYB. Any status except `suspended`; the account itself isn't changed.
   - Starting with `00`: a Mizaniya Pay user, their Mizaniya ID as shown in the Mizaniya Pay app. The account must have finished its sign-up and have an email.
 
-  In live, an account already connected to another merchant can't be linked: you get `CONNECTED_ACCOUNT409_CONNECTED_TO_OTHER_MERCHANT`. An onboarding another merchant started but nobody finished doesn't block you.
+  In live, an account already connected to another merchant (an active or disabled connection) can't be linked: you get `CONNECTED_ACCOUNT409_CONNECTED_TO_OTHER_MERCHANT`. Test keys can't produce this error. An onboarding another merchant started but nobody finished doesn't block you.
 
   With a test key: `0000000000` to `0000000003` for users, `0000000004` to `0000000007` for connected accounts.
 </ParamField>
@@ -364,7 +364,7 @@ This account is already connected to you.
 </Accordion>
 <Accordion title="409 · Connected to another merchant" description="CONNECTED_ACCOUNT409_CONNECTED_TO_OTHER_MERCHANT">
 
-Live only: the account belongs to another merchant.
+Live only: the account belongs to another merchant, with an active or disabled connection. Applies to a Mizaniya Pay user (`00…`) and to a connected account (`55…`). The account is not changed. Test keys can't produce this error.
 
 **What to do:** Use another account.
 

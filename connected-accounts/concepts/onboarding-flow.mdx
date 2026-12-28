@@ -9,7 +9,7 @@ sequenceDiagram
     participant API as Mizaniya Pay API
     participant User as Your user
     participant Page as Hosted onboarding
-    You->>API: POST /onboarding/onboard or /link-existing-account
+    You->>API: POST /accounts/v1/onboarding/onboard or /link-existing-account
     API-->>You: id, onboardingUrl
     API->>User: Email with a 6-digit code
     You->>User: Redirect to onboardingUrl
@@ -25,6 +25,8 @@ sequenceDiagram
 Call [`/onboard`](/connected-accounts/api-reference/create-account) for a user without a Mizaniya Pay account, or [`/link-existing-account`](/connected-accounts/api-reference/link-account) for an existing one. You get the account `mizaniyaId` and an `onboardingUrl` valid for **24 hours**, and a pending **connection** between your merchant and the account.
 
 Calling again for the same user before they finish gives a fresh `onboardingUrl` on the same account; the previous link stops working.
+
+In live, `/link-existing-account` refuses an account that already belongs to another merchant (an active or disabled connection) with `409 CONNECTED_ACCOUNT409_CONNECTED_TO_OTHER_MERCHANT`. An onboarding another merchant started but nobody finished doesn't block you.
 
 ## 2. Verify the code
 

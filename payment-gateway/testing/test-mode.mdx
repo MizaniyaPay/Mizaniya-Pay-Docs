@@ -3,7 +3,7 @@ title: "Test mode"
 description: "Integrate safely with a pk_test key. No card is charged and no money moves."
 ---
 
-Test and live use the same [base URL](/base-urls). The key decides the mode: with a `pk_test_…` key, no card is ever charged and no money moves (`settledAt` stays `null`). Statuses, webhooks, receipts and fees behave like live.
+Test and live use the same [base URL](/base-urls). The key decides the mode: with a `pk_test_…` key, no card is ever charged and no money moves (`settledAt` stays `null`). Statuses, webhooks, receipts and fees behave like live, except [transfers](/payment-gateway/concepts/transfers): they need test connected accounts, stay `pending`, and send no `payment.transfers.*` event.
 
 <Steps>
   <Step title="Use your test key">

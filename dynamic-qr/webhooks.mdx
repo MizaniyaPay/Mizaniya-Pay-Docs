@@ -1,0 +1,39 @@
+---
+title: "Webhooks"
+description: "The events a dynamic QR payment sends to your Webhook URL, including the transfer results."
+---
+
+A payment on a dynamic QR code sends the same events as any VTPE payment, to the Webhook URL of your partner API configuration. `data.reference` is the `reference` you sent when you created the QR code.
+
+| Event | When | Reference |
+|---|---|---|
+| `payment.initialized` | The customer started paying. | [payment.initialized](/vtpe/api-reference/webhooks/payment-initialized) |
+| `payment.success` | The payment is confirmed. `transfers` lists your lines, normally `pending`. | [payment.success](/vtpe/api-reference/webhooks/payment-success) |
+| `payment.fail` | The payment failed or was cancelled, for example because a transfer destination can no longer receive. | [payment.fail](/vtpe/api-reference/webhooks/payment-fail) |
+| `payment.transfers.settled` | Only with `transfers`: the payment settled and the connected accounts were credited. | [payment.transfers.*](/vtpe/api-reference/webhooks/payment-transfers) |
+| `payment.transfers.failed` | Only with `transfers`: the transfers were not carried out. `reason` is `settlement_failed` or `merchant_satim_account`. | [payment.transfers.*](/vtpe/api-reference/webhooks/payment-transfers) |
+
+A payment with transfers sends **one** of the two transfer events, once. It can arrive before `payment.success`, and it reuses the same `paymentId`: deduplicate on `event` and `paymentId` together.
+
+## Example
+
+```json
+{
+  "event": "payment.transfers.settled",
+  "data": {
+    "reference": "ORDER-2026-0001",
+    "paymentId": "pay_abc123xyz",
+    "amount": 1500,
+    "currency": "DZD",
+    "transfers": [
+      { "destination": "5500000042", "type": "percentage", "value": 10, "amount": 150, "status": "settled" }
+    ]
+  }
+}
+```
+
+## Delivery
+
+Every event has the `Authorization`, `X-Timestamp` and `X-Signature` headers. Verify them as described in the [VTPE webhook security guide](/vtpe/guides/webhook-security), and answer HTTP `200` quickly. The transfer events are retried up to 5 times, about 1, 2, 4 and 8 minutes apart.
+
+If you miss an event, the [Payment Status API](/vtpe/api-reference/payments/payment-status) answers for the QR code's `reference` and shows each transfer's current status.

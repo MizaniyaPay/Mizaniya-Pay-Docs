@@ -163,6 +163,7 @@
               "vtpe/api-reference/webhooks/payment-initialized",
               "vtpe/api-reference/webhooks/payment-success",
               "vtpe/api-reference/webhooks/payment-fail",
+              "vtpe/api-reference/webhooks/payment-transfers",
               "vtpe/api-reference/webhooks/static-qr-payment-success"
             ]
           },
@@ -191,6 +192,12 @@
             "group": "API · Dynamic QR codes",
             "pages": [
               "dynamic-qr/api-reference/create-dynamic-qr"
+            ]
+          },
+          {
+            "group": "Webhooks",
+            "pages": [
+              "dynamic-qr/webhooks"
             ]
           },
           {

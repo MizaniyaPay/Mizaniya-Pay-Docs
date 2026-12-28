@@ -22,9 +22,9 @@ Branch on `errorCode`, never on `message`. Include the `requestId` when you cont
 | 409 | `PAYMENT_INSTANCE409_DUPLICATE_REFERENCE` | Reference already used. |
 | 409 | `RECEIPT409_NOT_AVAILABLE` | Payment did not succeed. |
 | 422 | `SETTLEMENT422_MERCHANT_WALLET_MISSING` | No wallet to receive funds. |
-| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | Transfers are not available for this payment. |
-| 422 | `PAYMENT422_TRANSFERS_INVALID` | A transfer is malformed, repeated, or the transfers exceed `amount`. |
-| 422 | `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not an approved connected account with an active connection to you. |
+| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | Transfers are not available: a payment link, or a settlement setup that does not support them. |
+| 422 | `PAYMENT422_TRANSFERS_INVALID` | A destination is repeated, a `fixed` value is not whole, a percentage is above 100 or under one centime, or the transfers exceed `amount`. A malformed line is a `400` validation error. |
+| 422 | `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not an approved connected account with an active connection to you, or its wallet is not active. |
 | 429 | `RATE429_LIMIT_EXCEEDED` | Too many requests (120 per minute; receipt email 20 per hour). |
 | 500 | `SYS500_INTERNAL_ERROR` | Unexpected error, retry later. |
 | 500 | `RECEIPT500_GENERATION_FAILED` | The receipt could not be produced, retry later. |

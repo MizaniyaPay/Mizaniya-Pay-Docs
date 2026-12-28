@@ -64,6 +64,17 @@ Answer any `2xx` within **10 seconds**.
 }
 ```
 
+| Field | Meaning |
+|---|---|
+| `channel` | Always `payment-gateway`. |
+| `event` | What happened. See [Webhook events](/payment-gateway/webhooks/events). |
+| `deliveryId` | Unique per notification. Use it to skip a retried one. |
+| `occurredAt` | When the event happened, not when this attempt was sent. |
+| `reason` | Only on `payment.transfers.failed`: `settlement_failed` or `merchant_satim_account`. |
+| `payment` | The payment as it was when the event happened: the same fields as `GET /gateway/v1/payments/{id}`. |
+
+On a payment with transfers, `payment.succeeded` carries `settledAt: null` and every transfer `pending`. `settledAt` is set, and the transfers move to `settled` or `failed`, in the transfer event that follows.
+
 ## Best practices
 
 <AccordionGroup>
@@ -71,7 +82,7 @@ Answer any `2xx` within **10 seconds**.
     The same notification may arrive twice. Store the `deliveryId` and skip any you have already processed.
   </Accordion>
   <Accordion title="Trust payment.status, not arrival order">
-    Events may arrive out of order. Always trust `payment.status` in the body.
+    Events may arrive out of order. Always trust `payment.status` in the body. The transfer events keep `payment.status: success`: handle them by `event`.
   </Accordion>
   <Accordion title="Verify every request">
     Check the [signature](/payment-gateway/webhooks/verify-signature) and reject stale timestamps before doing anything else.

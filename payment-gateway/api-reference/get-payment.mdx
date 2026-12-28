@@ -118,7 +118,7 @@ curl "https://api-dev.mizaniyapay.dz/gateway/v1/payments/6c1d9a3e-2f0b-4a7e-9d51
 
 ## Transfers
 
-`transfers` lists what you sent to connected accounts on this payment, in centimes. Each line has `destination`, `type`, `value` (as sent), `amount` (what the connected account receives, in centimes) and `status`: `pending` until the payment settles, then `settled`, or `failed` when the settlement fails. It is empty when you sent no transfers. See [Transfers](/payment-gateway/concepts/transfers).
+`transfers` lists what you sent to connected accounts on this payment, in centimes. Each line has `destination`, `type`, `value` (as sent), `amount` (what the connected account receives, in centimes) and `status`: `pending` until the payment settles, then `settled` or `failed`. `failed` means the settlement failed or the key charges your own SATIM account; the reason is only in the `payment.transfers.failed` webhook. On a test key the lines stay `pending`. It is empty when you sent no transfers. See [Transfers](/payment-gateway/concepts/transfers).
 
 ## Failed payment
 

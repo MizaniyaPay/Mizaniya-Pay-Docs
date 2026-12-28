@@ -15,18 +15,21 @@ A transfer points to the connected account's **Mizaniya id**, the `mizaniyaId` r
 |---|---|
 | Status | `approved`. Accounts that are `pending_kyb`, `pending_approval`, `rejected` or `suspended` cannot receive. |
 | Connection | An **active** connection to the merchant that sends the transfer. |
-| Environment | A test account receives test transfers; a live account receives live transfers. |
+| Environment | A live account receives live transfers. With the Payment Gateway, a test key can send transfers to test accounts, but they are never settled. VTPE and Dynamic QR accept live accounts only. |
 
-If any of these is not met when the merchant creates the payment, the merchant gets `PAYMENT422_TRANSFER_DESTINATION_INVALID` and no payment is created.
+If any of these is not met when the merchant creates the payment, the merchant gets `PAYMENT422_TRANSFER_DESTINATION_INVALID` and no payment is created. They are checked again when the customer pays: if the account can no longer receive by then, the customer is refused and nothing is charged.
 
 ## What the connected account gets
 
 - The share of the payment that the merchant assigned to it.
-- The credit appears only once the payment has **settled**. A failed settlement credits nothing.
+- The credit appears only once the payment has **settled**: the transfer becomes `settled`.
+- Otherwise the transfer becomes `failed` and nothing is credited: the settlement failed, or the merchant's payment went to its own SATIM account.
+
+The merchant is told by a `payment.transfers.settled` or `payment.transfers.failed` webhook. See the [Payment Gateway](/payment-gateway/concepts/transfers) and [VTPE](/vtpe/concepts/transfers) transfer pages.
 
 ## Test it
 
-Approve a test connected account with the [test approve](/connected-accounts/api-reference/test-approve) helper, then have the merchant send a small payment with one transfer to its `mizaniyaId`. The transfer is `pending` until the payment settles, then `settled`.
+Approve a test connected account with the [test approve](/connected-accounts/api-reference/test-approve) helper, then have the merchant register a Payment Gateway payment with a test key and one transfer to its `mizaniyaId`. The payment accepts the transfer, but in test mode the transfer stays `pending`: no money moves and no transfer webhook is sent. Only a live payment ends `settled` or `failed`.
 
 <Note>
 Transfers are sent by the merchant, through its payment integration. The connected account does not need to call an endpoint to receive them.

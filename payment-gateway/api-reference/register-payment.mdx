@@ -41,7 +41,7 @@ description: "Creates a payment and returns the hosted checkout link."
 </ParamField>
 
 <ParamField body="transfers" type="object[]">
-  Parts of `amount` paid to connected accounts when the payment settles. You keep the rest. 1 to 20 lines, one per destination, adding up to at most `amount`. The gateway fee is added on top and does not reduce them. Accepted only on keys that charge into the Mizaniya Pay SATIM account. See [Transfers](/payment-gateway/concepts/transfers).
+  Parts of `amount` paid to connected accounts when the payment settles. You keep the rest. 1 to 20 lines, one per destination, adding up to at most `amount`. The gateway fee is added on top and does not reduce them. Omit the field when you have none: an empty array is refused. On a key that charges your own SATIM account the transfers are accepted but not carried out: they end `failed`. Not accepted on payment links. See [Transfers](/payment-gateway/concepts/transfers).
 
   <Expandable title="Transfer line">
     <ParamField body="transfers[].destination" type="string" required>
@@ -465,7 +465,7 @@ Live only: you have no wallet to receive the money.
 </Accordion>
 <Accordion title="422 · Transfers not allowed" description="PAYMENT422_TRANSFERS_NOT_ALLOWED">
 
-Transfers are not available for this payment.
+Transfers are not available for this payment: a payment link, or a settlement setup that does not support them.
 
 **What to do:** Remove `transfers`, or contact Mizaniya Pay.
 
@@ -486,7 +486,7 @@ Transfers are not available for this payment.
 </Accordion>
 <Accordion title="422 · Invalid transfers" description="PAYMENT422_TRANSFERS_INVALID">
 
-A value is not valid, a destination is repeated, or the total is more than `amount`.
+A destination is repeated, a `fixed` value is not a whole number of centimes, a percentage is above 100 or gives less than one centime, or the total is more than `amount`. A line with the wrong shape (bad `destination` format, `type` or decimals, an empty array, more than 20 lines) is a `400` validation error instead, on fields such as `transfers.0.value`.
 
 **What to do:** Read `details.reason`.
 
@@ -509,9 +509,9 @@ A value is not valid, a destination is repeated, or the total is more than `amou
 </Accordion>
 <Accordion title="422 · Invalid transfer destination" description="PAYMENT422_TRANSFER_DESTINATION_INVALID">
 
-A destination is not an approved account connected to you.
+A destination is not an approved account connected to you, or its wallet is not active.
 
-**What to do:** Check the account in `details.destination`.
+**What to do:** Check the account in `details.destination`. When a wallet is not active, `details` has a `reason` and a `refused` list instead of `destination`.
 
 ```json
 {

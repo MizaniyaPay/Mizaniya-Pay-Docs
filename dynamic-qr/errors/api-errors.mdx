@@ -7,13 +7,13 @@ Branch on `errorCode`, never on `message`. The message text may change.
 
 | HTTP | errorCode | Meaning |
 |---|---|---|
-| 400 | `VALIDATION400` | A field is missing or malformed. See `details.errors`. |
+| 400 | `VALIDATION400` | A field is missing or malformed, including a transfer line (`transfers.0.value`) or an empty or over-20 `transfers`. See `details.errors`. |
 | 400 | `DYNAMIC_QR400_CREATION_FAILED` | The QR code could not be created. Retry later. |
 | 401 | `DYNAMIC_QR401_UNAUTHORIZED` | Credentials, signature, merchant, VTPE or `qr-key` problem. The reason is not disclosed. |
 | 404 | `NOT_FOUND` | Unknown address. Check the path. |
-| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | Transfers are not available for this VTPE. |
-| 422 | `PAYMENT422_TRANSFERS_INVALID` | A transfer is malformed, repeated, or the transfers exceed `amount`. |
-| 422 | `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not an approved connected account with an active connection to your merchant. |
+| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | Transfers are not available in the current settlement setup. |
+| 422 | `PAYMENT422_TRANSFERS_INVALID` | A destination is repeated, a percentage is above 100 or under one centime, or the transfers exceed `amount`. |
+| 422 | `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not a live, approved connected account with an active connection to your merchant. |
 | 429 | none | Rate limit exceeded: 30 requests per minute. |
 | 500 | none | Unexpected error, retry later. |
 | 503 | `REGISTRY503_UNAVAILABLE` | A service we need to check the transfers is down, retry in a moment. |

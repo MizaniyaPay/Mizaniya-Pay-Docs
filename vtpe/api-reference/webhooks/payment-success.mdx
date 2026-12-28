@@ -50,9 +50,9 @@ The payment channel. One of: AGENCY, DELIVERY, MARKETPLACE.
 
 </ResponseField>
 
-<ResponseField name="data.transfers" type="array">
+<ResponseField name="data.transfers" type="array" required>
 
-Your transfers to connected accounts on this payment, in DZD. Empty when there are none. Each item has `destination`, `type`, `value` (as sent), `amount` (what the connected account receives) and `status` (`pending`, `settled` or `failed`, as it stands when this event is sent).
+Your transfers to connected accounts on this payment, in DZD. Always present: `[]` when there are none. Each item has `destination`, `type`, `value` (as sent), `amount` (what the connected account receives) and `status` as it stands when this event is sent, normally `pending`. The final status comes in [payment.transfers.settled or payment.transfers.failed](/vtpe/api-reference/webhooks/payment-transfers).
 
 </ResponseField>
 
@@ -77,7 +77,7 @@ Your transfers to connected accounts on this payment, in DZD. Empty when there a
     "paidAt": "2024-01-15T10:30:00Z",
     "channel": "AGENCY",
     "transfers": [
-      { "destination": "5500000042", "type": "fixed", "value": 500, "amount": 500, "status": "settled" }
+      { "destination": "5500000042", "type": "fixed", "value": 500, "amount": 500, "status": "pending" }
     ]
   }
 }
@@ -119,6 +119,6 @@ if event == "payment.success":
 </CodeGroup>
 
 <Warning>
-Always check idempotency using `paymentId` before fulfilling an order. VTPE may retry delivery, and duplicate fulfillment can lead to inconsistent state.
+Always check idempotency using `event` and `paymentId` before fulfilling an order. The transfer events reuse the same `paymentId`. VTPE may retry delivery, and duplicate fulfillment can lead to inconsistent state.
 
 </Warning>

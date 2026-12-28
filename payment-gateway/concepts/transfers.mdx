@@ -11,9 +11,13 @@ The gateway fee is added on top of `amount`, so it does not reduce what the conn
 
 | Requirement | Detail |
 |---|---|
-| Key | Transfers are accepted only on keys that charge into the Mizaniya Pay SATIM account. |
+| Payment | A payment you register with `POST /gateway/v1/payments`. Payment links do not accept transfers. |
 | Destination | A connected account Mizaniya id (`55` + 8 digits) that is **approved** and has an **active connection** to you. |
 | Environment | A test key uses test connected accounts; a live key uses live ones. |
+
+<Note>
+A key that charges **your own SATIM account** accepts transfers, but they are not carried out: the whole amount goes to your SATIM account and the transfers end `failed` with the reason `merchant_satim_account`. To pay connected accounts, use a key that charges into the Mizaniya Pay SATIM account.
+</Note>
 
 ## Transfer lines
 
@@ -31,6 +35,8 @@ The amount of each line is computed in centimes from `amount` (before the fee):
 - `percentage`: `amount` of the line is `amount × value / 100`, rounded down to the centime. The result must be at least one centime.
 
 The total of all lines must not be more than `amount`. What is left stays with you.
+
+Omit `transfers` when you have none: an empty array is refused.
 
 ## Example
 
@@ -66,18 +72,42 @@ Once the payment settles, `GET /gateway/v1/payments/{id}` returns each line:
 
 | Status | Meaning |
 |---|---|
-| `pending` | The payment has not settled yet. |
+| `pending` | The payment has not settled yet. On a test key, transfers stay `pending`: they are never settled. |
 | `settled` | The payment settled and the connected accounts were credited. |
-| `failed` | The settlement failed. Nothing was credited. |
+| `failed` | Nothing was credited. Either the settlement failed (`settlement_failed`), or the payment went to your own SATIM account (`merchant_satim_account`). |
 
-Transfers follow the payment. A transfer is never credited before the payment settles.
+The payment `status` stays `success` whatever happens to its transfers. A transfer is never credited before the payment settles.
+
+## How you are told
+
+1. `payment.succeeded` arrives when the card is confirmed. Its transfers are still `pending`.
+2. Once the payment settles, **one** of these follows:
+   - `payment.transfers.settled`: every transfer is `settled`.
+   - `payment.transfers.failed`: every transfer is `failed`. The body has a top-level `reason`: `settlement_failed` (our team follows the payment up with you) or `merchant_satim_account`.
+
+Each event is sent once per payment, signed and retried like the other events. They are sent only for payments with transfers, and never on a test key. See [Webhook events](/payment-gateway/webhooks/events).
+
+`GET /gateway/v1/payments/{id}` returns the same `status` on each line, but not the `reason`. Only the webhook carries it.
+
+## When a destination can no longer receive
+
+The destinations are checked again when the payer confirms the payment. If one is no longer approved, or its connection to you is no longer active, the payer is refused with `422 SPLIT422_ACCOUNT_INACTIVE` before the card is charged. No webhook is sent for that refusal.
 
 ## Errors
 
+Malformed lines are refused by the request validation with `400`, field by field (for example `transfers.0.value`):
+
+- `transfers` is empty, not an array, or has more than 20 lines;
+- a `destination` is not `55` followed by 8 digits;
+- a `type` is not `fixed` or `percentage`;
+- a `value` is not positive or has more than two decimals.
+
+The other refusals are `422`:
+
 | HTTP | errorCode | When |
 |---|---|---|
-| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | Your key does not accept transfers. |
-| 422 | `PAYMENT422_TRANSFERS_INVALID` | A line is malformed, a destination is repeated, or the total is more than `amount`. |
-| 422 | `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not an approved connected account with an active connection to you. |
+| 422 | `PAYMENT422_TRANSFERS_NOT_ALLOWED` | Transfers are not available here: a payment link, or a settlement setup that does not support them. |
+| 422 | `PAYMENT422_TRANSFERS_INVALID` | A destination is repeated, a `fixed` value is not whole, a percentage is above 100 or gives less than one centime, or the total is more than `amount`. |
+| 422 | `PAYMENT422_TRANSFER_DESTINATION_INVALID` | A destination is not an approved connected account with an active connection to you, or its wallet is not active. |
 
 The payment is not created when a transfer is refused.

@@ -37,11 +37,11 @@ Send the headers from [Authentication](/dynamic-qr/authentication), with `Conten
 </ParamField>
 
 <ParamField body="transfers" type="object[]">
-  Parts of `amount` credited to connected accounts of your merchant when the payment succeeds. The merchant keeps the rest. 1 to 20 lines, one per destination, adding up to at most `amount`. Accepted only on a VTPE that charges into the Mizaniya Pay SATIM account. Omit the field when you have no transfers.
+  Parts of `amount` credited to connected accounts of your merchant once the payment settles. The merchant keeps the rest. 1 to 20 lines, one per destination, adding up to at most `amount`. Omit the field when you have no transfers: an empty array is a `400`. On a VTPE that charges your merchant's own SATIM account, the transfers are accepted but not carried out: they end `failed` with the reason `merchant_satim_account`. The destinations are checked again when the customer pays; if one can no longer receive, the payment fails. See [Webhooks](/dynamic-qr/webhooks) for how you are told the result.
 
   <Expandable title="Transfer line">
     <ParamField body="transfers[].destination" type="string" required>
-      The connected account Mizaniya id: `55` followed by 8 digits. The account must be approved with an active connection to your merchant.
+      The connected account Mizaniya id: `55` followed by 8 digits. The account must be a live account, approved, with an active connection to your merchant.
     </ParamField>
     <ParamField body="transfers[].type" type="string" required>
       `fixed` or `percentage`.
@@ -269,7 +269,7 @@ A header is missing, or the API key, signature or `qr-key` is wrong. Also return
 </Accordion>
 <Accordion title="422 · Transfers not allowed" description="PAYMENT422_TRANSFERS_NOT_ALLOWED">
 
-Transfers are not available for this VTPE.
+Transfers are not available in the current settlement setup. This does not depend on the VTPE.
 
 **What to do:** Remove `transfers`, or contact Mizaniya Pay.
 
@@ -288,7 +288,7 @@ Transfers are not available for this VTPE.
 </Accordion>
 <Accordion title="422 · Invalid transfers" description="PAYMENT422_TRANSFERS_INVALID">
 
-A value is not valid, a destination is repeated, or the total is more than `amount`.
+A destination is repeated, a percentage is above 100 or gives less than one centime, or the total is more than `amount`. A line with the wrong shape (empty array, more than 20 lines, bad `destination` format, bad `type`, a value that is not positive or has more than two decimals) is a `400 VALIDATION400` instead, on fields such as `transfers.0.value`.
 
 **What to do:** Read `details.reason`.
 

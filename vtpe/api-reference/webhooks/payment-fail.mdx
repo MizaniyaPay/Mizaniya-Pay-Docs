@@ -6,6 +6,8 @@ description: "Reference for the payment.fail webhook event, including event data
 
 The `payment.fail` event is sent when a payment fails or is cancelled. Use this event to update the order status in your system and release any held resources.
 
+On a payment with [transfers](/vtpe/concepts/transfers), it is also sent when a destination can no longer receive at the moment the customer pays (`SPLIT422_ACCOUNT_INACTIVE`), or when the current settlement setup no longer accepts transfers. The customer is not charged.
+
 ## Event Data
 
 <ResponseField name="event" type="string" required>
